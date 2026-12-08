@@ -18,7 +18,9 @@
 <section id="welcome" class="panel" aria-labelledby="welcome-title">
 <h2 id="welcome-title">Welcome to Audio City Life</h2>
 <p>This is an early browser test. Create a character, choose a home, and explore a small starter neighborhood. Online multiplayer is not active in this test yet.</p>
-<button id="begin" class="primary" type="button">Begin character setup</button>\n<button id="continue-saved" type="button" hidden>Continue saved character</button>\n<p id="saved-profile-status" class="status" role="status" aria-live="polite"></p>
+<button id="begin" class="primary" type="button">Begin character setup</button>
+<button id="continue-saved" type="button" hidden>Continue saved character</button>
+<p id="saved-profile-status" class="status" role="status" aria-live="polite"></p>
 </section>
 
 <section id="character-setup" class="panel" aria-labelledby="character-title" hidden>
@@ -63,6 +65,18 @@
 </div>
 <p id="location-status" class="status" role="status" aria-live="polite">You are at your home. Choose a place to visit.</p>
 <button id="return-home" type="button">Return to my home</button>
+</div>
+<div class="panel" aria-labelledby="work-heading">
+<h2 id="work-heading">Work board</h2>
+<p>This first practice job is a local delivery. It works offline on this device; it is not connected to real stores or other players.</p>
+<div class="location">
+<h3>Neighborhood parcel delivery</h3>
+<p>Pick up a small parcel at Corner Market and deliver it to Community Plaza. Reward: 25 game credits.</p>
+<p id="job-state" class="status" role="status" aria-live="polite">No job accepted yet.</p>
+<button id="accept-job" type="button">Accept delivery job</button>
+<button id="complete-job" type="button" hidden>Complete delivery at Community Plaza</button>
+</div>
+<p id="wallet-status" class="status" aria-live="polite">Wallet: 0 game credits.</p>
 </div>
 <div class="panel" aria-labelledby="settings-heading">
 <h2 id="settings-heading">Accessibility settings</h2>
