@@ -48,7 +48,8 @@ applySettings();
 const updateJobUI = () => {
   const status = saved.job ? saved.job.status : "not-started";
   $("accept-job").hidden = status !== "not-started";
-  $("complete-job").hidden = status !== "accepted";
+  $("pickup-job").hidden = !(status === "accepted" && saved.lastLocation === "Corner Market");
+  $("complete-job").hidden = !(status === "picked-up" && saved.lastLocation === "Community Plaza");
   $("job-state").textContent = status === "completed"
     ? "Delivery completed. You earned 25 game credits."
     : status === "accepted"
@@ -57,7 +58,8 @@ const updateJobUI = () => {
   $("wallet-status").textContent = "Wallet: " + (saved.credits || 0) + " game credits.";
 };
 const enterGame = (profile, announce) => {
-  $("player-summary").textContent = profile.name + " · " + profile.styleLabel + " · Home: " + profile.homeLabel;
+  const accessSummary = profile.accessNeeds && profile.accessNeeds.length ? " · Access needs: " + profile.accessNeeds.join(", ") : "";
+  $("player-summary").textContent = profile.name + " · " + profile.styleLabel + " · Home: " + profile.homeLabel + accessSummary;
   setup.hidden = true;
   $("welcome").hidden = true;
   game.hidden = false;
