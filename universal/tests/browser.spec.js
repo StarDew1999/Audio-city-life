@@ -78,3 +78,28 @@ test("a player can complete a market restocking shift and save the reward", asyn
   await expect(page.getByText("Wallet: 15 game credits.")).toBeVisible();
   await expect(page.getByText("Restocking shift completed. You earned 15 game credits.")).toBeVisible();
 });
+
+test("a player can earn credits, furnish their home, and keep the furnishing after reload", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Begin character setup" }).click();
+  await page.getByLabel("Character name").fill("Home Builder");
+  await page.getByRole("button", { name: "Enter my neighborhood" }).click();
+
+  await page.getByRole("button", { name: "Accept market restocking shift" }).click();
+  await page.getByRole("button", { name: "Visit Corner Market" }).click();
+  await page.getByRole("button", { name: "Finish shelf-restocking shift" }).click();
+  await expect(page.getByText("Wallet: 15 game credits.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Return to my home" }).click();
+  await page.getByLabel("Choose a furnishing").selectOption("lamp");
+  await page.getByRole("button", { name: "Buy and place furnishing" }).click();
+  await expect(page.getByText(/Warm bedside lamp purchased and placed in your home/)).toBeVisible();
+  await expect(page.getByText("Wallet: 5 game credits.")).toBeVisible();
+  await expect(page.getByText(/Furniture in your home: Warm bedside lamp/)).toBeVisible();
+
+  await page.reload();
+  await page.getByRole("button", { name: "Continue saved character" }).click();
+  await expect(page.getByText("Wallet: 5 game credits.")).toBeVisible();
+  await expect(page.getByText(/Furniture in your home: Warm bedside lamp/)).toBeVisible();
+  await expect(page.getByLabel("Choose a furnishing").locator('option[value="lamp"]')).toBeDisabled();
+});
