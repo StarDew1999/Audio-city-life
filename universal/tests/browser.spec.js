@@ -59,3 +59,22 @@ test("accessibility preferences can be changed and persist after reload", async 
   await expect(page.getByLabel("Sound effects")).toBeChecked();
   await expect(page.locator("#sound-volume")).toHaveValue("80");
 });
+
+test("a player can complete a market restocking shift and save the reward", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Begin character setup" }).click();
+  await page.getByLabel("Character name").fill("Market Worker");
+  await page.getByRole("button", { name: "Enter my neighborhood" }).click();
+
+  await page.getByRole("button", { name: "Accept market restocking shift" }).click();
+  await expect(page.getByText("Restocking shift accepted. Visit Corner Market to stock the shelves.")).toBeVisible();
+  await page.getByRole("button", { name: "Visit Corner Market" }).click();
+  await page.getByRole("button", { name: "Finish shelf-restocking shift" }).click();
+  await expect(page.getByText("Wallet: 15 game credits.")).toBeVisible();
+  await expect(page.getByText("Restocking shift completed. You earned 15 game credits.")).toBeVisible();
+
+  await page.reload();
+  await page.getByRole("button", { name: "Continue saved character" }).click();
+  await expect(page.getByText("Wallet: 15 game credits.")).toBeVisible();
+  await expect(page.getByText("Restocking shift completed. You earned 15 game credits.")).toBeVisible();
+});
