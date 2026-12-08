@@ -95,6 +95,21 @@
 <button id="buy-home-furniture" type="button" disabled>Buy and place furnishing</button>
 <p id="home-purchase-status" class="status" role="status" aria-live="polite">Home furnishing is available while you are at home. Each item is a one-time purchase.</p>
 <p id="home-items-status" class="status" role="status" aria-live="polite">Your home is ready for its first furnishing. No furniture purchased yet.</p>
+<div class="field">
+<label for="home-owned-furniture">Choose furniture to move</label>
+<select id="home-owned-furniture" disabled><option value="">No furniture owned yet</option></select>
+</div>
+<div class="field">
+<label for="home-room">Choose a room</label>
+<select id="home-room">
+<option value="Bedroom">Bedroom</option>
+<option value="Living room">Living room</option>
+<option value="Kitchen">Kitchen</option>
+<option value="Garden">Garden</option>
+</select>
+</div>
+<button id="move-home-furniture" type="button" disabled>Move furnishing to this room</button>
+<p id="home-layout-status" class="status" role="status" aria-live="polite">Furniture placement instructions will appear here.</p>
 </div>
 <div class="panel" aria-labelledby="work-heading">
 <h2 id="work-heading">Work board</h2>
