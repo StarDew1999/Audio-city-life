@@ -96,12 +96,17 @@ test("a player can earn credits, furnish their home, and keep the furnishing aft
   await page.getByRole("button", { name: "Buy and place furnishing" }).click();
   await expect(page.getByText(/Warm bedside lamp purchased and placed in your home/)).toBeVisible();
   await expect(page.getByText("Wallet: 5 game credits.")).toBeVisible();
-  await expect(page.getByText(/Furniture in your home: Warm bedside lamp/)).toBeVisible();
+  await expect(page.getByText(/Furniture in your home: Warm bedside lamp in the Bedroom/)).toBeVisible();
+  await page.getByLabel("Choose furniture to move").selectOption("lamp");
+  await page.getByLabel("Choose a room").selectOption("Living room");
+  await page.getByRole("button", { name: "Move furnishing to this room" }).click();
+  await expect(page.getByText(/Warm bedside lamp moved to the Living room/)).toBeVisible();
+  await expect(page.getByText(/Furniture in your home: Warm bedside lamp in the Living room/)).toBeVisible();
 
   await page.reload();
   await page.getByRole("button", { name: "Continue saved character" }).click();
   await expect(page.getByText("Wallet: 5 game credits.")).toBeVisible();
-  await expect(page.getByText(/Furniture in your home: Warm bedside lamp/)).toBeVisible();
+  await expect(page.getByText(/Furniture in your home: Warm bedside lamp in the Living room/)).toBeVisible();
   await expect(page.getByLabel("Choose a furnishing").locator('option[value="lamp"]')).toBeDisabled();
 });
 
