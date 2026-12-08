@@ -28,12 +28,27 @@ if (saved.profile) {
   $("saved-profile-status").textContent = "A character is saved on this device. You can continue or create a different character.";
   $("continue-saved").hidden = false;
 }
+const SOUND_ASSETS = {
+  footstepsConcrete: "https://static.3dvalley.com/kn/impact-sounds.footstep_concrete_000/footstep_concrete_000.mp3"
+};
+const playSound = (name) => {
+  if (!$("sound-toggle").checked || !$("sound-volume").valueAsNumber) return;
+  const source = SOUND_ASSETS[name];
+  if (!source) return;
+  const sound = new Audio(source);
+  sound.volume = $("sound-volume").valueAsNumber / 100;
+  sound.play().catch(() => {
+    $("sound-description").textContent = "Sound description: footsteps on a hard concrete path. The sound file could not be loaded right now.";
+  });
+};
 const applySettings = () => {
   const settings = saved.settings || {};
   $("large-text").checked = Boolean(settings.largeText);
   $("high-contrast").checked = Boolean(settings.highContrast);
   $("reduce-motion").checked = settings.reduceMotion !== false;
   $("sound-toggle").checked = Boolean(settings.sound);
+  $("sound-volume").value = Number.isFinite(settings.volume) ? settings.volume : 60;
+  $("sound-volume-value").textContent = $("sound-volume").value + " percent";
   root.classList.toggle("large-text", Boolean(settings.largeText));
   root.classList.toggle("high-contrast", Boolean(settings.highContrast));
   root.dataset.reduceMotion = String(settings.reduceMotion !== false);
@@ -163,6 +178,18 @@ $("reduce-motion").addEventListener("change", () => {
   root.dataset.reduceMotion = String($("reduce-motion").checked);
   saveSettings();
   $("settings-status").textContent = $("reduce-motion").checked ? "Reduced motion preference enabled and saved." : "Reduced motion preference disabled and saved.";
+});
+$("sound-volume").addEventListener("input", () => {
+  $("sound-volume-value").textContent = $("sound-volume").value + " percent";
+  saveSettings();
+});
+$("test-sound").addEventListener("click", () => {
+  if (!$("sound-toggle").checked) {
+    $("sound-description").textContent = "Sound effects are turned off. Turn them on to test footsteps.";
+    return;
+  }
+  $("sound-description").textContent = "Sound description: one footstep on a concrete path.";
+  playSound("footstepsConcrete");
 });
 $("sound-toggle").addEventListener("change", () => {
   saveSettings();
