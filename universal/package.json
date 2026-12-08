@@ -8,7 +8,8 @@
     "cap:android": "cap open android",
     "cap:ios": "cap open ios",
     "android:add": "cap add android",
-    "ios:add": "cap add ios"
+    "ios:add": "cap add ios",
+    "test:browser": "node --check web/app.js && node scripts/validate-browser-build.mjs"
   },
   "dependencies": {
     "@capacitor/core": "9.1.0",
