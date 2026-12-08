@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#15243a">
+<meta name="description" content="Audio City Life — a free, accessible world to explore, build, work, and play.">
+<title>Audio City Life — Browser Test</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css"><script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to game content</a>
+<header class="site-header">
+<p class="eyebrow">Free to play · Built for everyone</p>
+<h1>Audio City Life</h1><p class="tagline">Your world. Your story. Your way.</p>
+</header>
+<main id="main" tabindex="-1">
+<section id="welcome" class="panel" aria-labelledby="welcome-title">
+<h2 id="welcome-title">Welcome to Audio City Life</h2>
+<p>This is an early browser test. Create a character, choose a home, and explore a small starter neighborhood. Online multiplayer is not active in this test yet.</p>
+<button id="begin" class="primary" type="button">Begin character setup</button>
+</section>
+
+<section id="character-setup" class="panel" aria-labelledby="character-title" hidden>
+<h2 id="character-title">Create your character</h2>
+<p>These choices are for this browser test. You can change them later in the finished game.</p>
+<div class="field"><label for="player-name">Character name</label><input id="player-name" name="player-name" maxlength="24" autocomplete="nickname" placeholder="Enter a name"></div>
+<div class="field"><label for="character-style">Character appearance</label><select id="character-style"><option value="adventurer">Everyday adventurer</option><option value="builder">Builder outfit</option><option value="explorer">Outdoor explorer outfit</option></select></div>
+<div class="field"><label for="starter-home">Choose your starter home</label><select id="starter-home"><option value="cozy">Cozy apartment</option><option value="cottage">Small garden cottage</option><option value="loft">City loft</option></select></div>
+<button id="enter-world" class="primary" type="button">Enter my neighborhood</button>
+<p id="setup-status" class="status" role="status" aria-live="polite"></p>
+</section>
+
+<section id="game" hidden>
+<div class="panel" aria-labelledby="player-heading">
+<h2 id="player-heading">Your character</h2>
+<p id="player-summary"></p>
+</div>
+<div class="panel" aria-labelledby="neighborhood-heading">
+<h2 id="neighborhood-heading" tabindex="-1">Starter neighborhood</h2>
+<p>Choose a place to visit. Each location includes a written scene description, so you do not need to see an image to understand the scene.</p>
+<div class="scene-card">
+<svg class="scene-art" viewBox="0 0 640 180" role="img" aria-labelledby="scene-title scene-desc">
+<title id="scene-title">Illustration of the starter neighborhood</title>
+<desc id="scene-desc">A small neighborhood with three low-rise buildings, a tree, a walking path, and a bright sun above the rooftops. This is a simple symbolic illustration, not a real map.</desc>
+<rect x="0" y="0" width="640" height="180" rx="16" fill="#c9e5ff"/>
+<circle cx="535" cy="42" r="23" fill="#f6c85f"/>
+<path d="M0 130 Q160 105 320 132 T640 126 V180 H0Z" fill="#8ac18b"/>
+<path d="M0 155 Q180 135 360 157 T640 150" fill="none" stroke="#f7edcf" stroke-width="18"/>
+<rect x="65" y="65" width="110" height="75" rx="5" fill="#e5b88b"/><path d="M52 68 L120 25 L188 68Z" fill="#8e5b54"/>
+<rect x="220" y="48" width="125" height="92" rx="5" fill="#d9dce5"/><path d="M207 50 L282 10 L358 50Z" fill="#526b88"/>
+<rect x="390" y="78" width="100" height="62" rx="5" fill="#e6d29a"/><path d="M380 80 L440 45 L500 80Z" fill="#9c7650"/>
+<rect x="104" y="92" width="22" height="25" fill="#739fc2"/><rect x="268" y="75" width="25" height="28" fill="#739fc2"/>
+<rect x="427" y="96" width="20" height="22" fill="#739fc2"/>
+<rect x="18" y="90" width="12" height="55" fill="#795a43"/><circle cx="24" cy="80" r="28" fill="#4e9368"/>
+</svg>
+<p class="image-description"><strong>Picture description:</strong> A sunny, welcoming neighborhood with three small buildings, a leafy tree, a curved walking path, and green grass. The illustration is symbolic and is not a navigational map.</p>
+</div>
+<div class="location-list">
+<article class="location"><h3>Community Plaza</h3><p>A paved public square with benches, flower planters, and a notice board where neighbors can meet.</p><button type="button" data-location="Community Plaza">Visit Community Plaza</button></article>
+<article class="location"><h3>Corner Market</h3><p>A small neighborhood shop with shelves of groceries, a checkout counter, and a delivery notice window.</p><button type="button" data-location="Corner Market">Visit Corner Market</button></article>
+<article class="location"><h3>Animal Welcome Center</h3><p>A calm animal care building with a reception desk, a fenced garden, and space for future pet adoption activities.</p><button type="button" data-location="Animal Welcome Center">Visit Animal Welcome Center</button></article>
+</div>
+<p id="location-status" class="status" role="status" aria-live="polite">You are at your home. Choose a place to visit.</p>
+<button id="return-home" type="button">Return to my home</button>
+</div>
+<div class="panel" aria-labelledby="settings-heading">
+<h2 id="settings-heading">Accessibility settings</h2>
+<div class="setting"><label for="large-text">Larger text</label><input id="large-text" type="checkbox"></div>
+<div class="setting"><label for="high-contrast">High contrast</label><input id="high-contrast" type="checkbox"></div>
+<div class="setting"><label for="reduce-motion">Reduce motion</label><input id="reduce-motion" type="checkbox" checked></div>
+<div class="setting"><label for="sound-toggle">Game sounds</label><input id="sound-toggle" type="checkbox"></div>
+<p id="settings-status" class="status" role="status" aria-live="polite">Accessibility settings are ready.</p>
+</div>
+</section>
+
+<section class="panel" aria-labelledby="accessibility-promise">
+<h2 id="accessibility-promise">Picture descriptions and accessibility</h2>
+<p>Game illustrations will include meaningful alternative text and fuller scene descriptions. Important instructions will also be available as text, not only as pictures, colors, or sounds. We will test the game with VoiceOver, TalkBack, NVDA, and JAWS.</p>
+</section>
+<section class="panel" aria-labelledby="promise-heading">
+<h2 id="promise-heading">Our promises</h2>
+<ul><li>Free at launch: no subscriptions, paywalls, or required purchases.</li><li>Solo and multiplayer are both planned core modes.</li><li>Fictional game businesses will be original; real-world map data will be properly licensed.</li><li>Online safety, blocking, muting, and reporting are part of the design.</li></ul>
+</section>
+</main>
+<footer><p>Audio City Life · Browser test · Version 0.2.0</p><p>Early test build. Progress and character choices are not yet connected to an online account.</p></footer>
+</body></html>
