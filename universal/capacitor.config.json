@@ -1,0 +1,6 @@
+{
+  "appId": "com.audiocitylife.game",
+  "appName": "Audio City Life",
+  "webDir": "web",
+  "bundledWebRuntime": false
+}
