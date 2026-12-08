@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>Audio City Life — Business and Careers Prototype</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #101827; color: #f5f7fb; font-size: 18px; line-height: 1.55; }
+    main { max-width: 760px; margin: auto; padding: 1.25rem; }
+    h1, h2 { line-height: 1.2; }
+    h1 { font-size: 1.8rem; }
+    h2 { margin-top: 1.7rem; font-size: 1.3rem; }
+    p { max-width: 68ch; }
+    .notice, .job { border: 1px solid #52627b; border-radius: 14px; padding: 1rem; margin: 1rem 0; }
+    .notice { background: #1a2940; }
+    label { display: block; font-weight: 700; margin: 1rem 0 .35rem; }
+    select, button { width: 100%; min-height: 52px; border-radius: 10px; font: inherit; }
+    select { padding: .65rem; background: #fff; color: #111827; border: 2px solid #8da2c2; }
+    button { margin-top: .75rem; padding: .7rem 1rem; background: #294c79; color: white; border: 2px solid #91b8ee; text-align: left; cursor: pointer; }
+    button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid #ffd166; outline-offset: 3px; }
+    button:hover { background: #365f93; }
+    .muted { color: #c3cede; }
+    .pay { font-weight: 700; }
+    #announcements { min-height: 3rem; padding: .75rem; border-left: 4px solid #ffd166; background: #1a2940; }
+    a { color: #a9d0ff; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="muted">Audio City Life · Development preview</p>
+    <h1>Business and Careers</h1>
+    <p>Explore fictional companies operating in real-world city locations. This early prototype demonstrates the accessible job-selection flow. It does not connect to player accounts, payments, live maps, or the production game.</p>
+  </header>
+
+  <section class="notice" aria-labelledby="prototype-note">
+    <h2 id="prototype-note">Prototype status</h2>
+    <p>This is a separate development preview. The jobs, companies, wages, and routes below are sample game content, not real employment offers or current market prices.</p>
+  </section>
+
+  <section aria-labelledby="job-search-heading">
+    <h2 id="job-search-heading">Find a job</h2>
+    <form id="job-filters">
+      <label for="state">Choose a state</label>
+      <select id="state" name="state">
+        <option value="Texas">Texas</option>
+        <option value="Georgia">Georgia</option>
+        <option value="Florida">Florida</option>
+        <option value="California">California</option>
+      </select>
+
+      <label for="city">Choose a city</label>
+      <select id="city" name="city">
+        <option value="Dallas">Dallas</option>
+        <option value="Houston">Houston</option>
+        <option value="Austin">Austin</option>
+        <option value="San Antonio">San Antonio</option>
+      </select>
+
+      <label for="career">Choose a type of work</label>
+      <select id="career" name="career">
+        <option value="all">All available jobs</option>
+        <option value="rideshare">Passenger transportation</option>
+        <option value="food">Restaurant delivery</option>
+        <option value="grocery">Grocery shopping and delivery</option>
+        <option value="parcel">Package delivery</option>
+        <option value="freight">Freight and trucking</option>
+      </select>
+      <button type="submit">Find available jobs</button>
+    </form>
+  </section>
+
+  <section aria-labelledby="available-jobs-heading">
+    <h2 id="available-jobs-heading">Available jobs</h2>
+    <div id="job-list" aria-live="off">
+      <article class="job">
+        <h3>CityRide — Passenger driver</h3>
+        <p>Location: Dallas, Texas</p>
+        <p>Pick up a passenger and take them to a destination in the city.</p>
+        <p class="pay">Sample pay: $18.00 per completed trip</p>
+        <button type="button" data-job="CityRide passenger driver">View and accept this job</button>
+      </article>
+      <article class="job">
+        <h3>QuickBite — Restaurant courier</h3>
+        <p>Location: Dallas, Texas</p>
+        <p>Collect a prepared restaurant order and deliver it to a customer.</p>
+        <p class="pay">Sample pay: $8.50 per delivery, plus optional tip</p>
+        <button type="button" data-job="QuickBite restaurant courier">View and accept this job</button>
+      </article>
+      <article class="job">
+        <h3>FreshCart — Grocery shopper</h3>
+        <p>Location: Dallas, Texas</p>
+        <p>Shop for a customer's grocery list, confirm substitutions, and prepare the order.</p>
+        <p class="pay">Sample pay: $14.00 per order, plus optional tip</p>
+        <button type="button" data-job="FreshCart grocery shopper">View and accept this job</button>
+      </article>
+      <article class="job">
+        <h3>ParcelWorld — Package delivery driver</h3>
+        <p>Location: Dallas, Texas</p>
+        <p>Collect packages at a local depot and deliver them to listed addresses.</p>
+        <p class="pay">Sample pay: $22.00 per route</p>
+        <button type="button" data-job="ParcelWorld package delivery driver">View and accept this job</button>
+      </article>
+    </div>
+  </section>
+
+  <section aria-labelledby="accessibility-heading">
+    <h2 id="accessibility-heading">Accessibility commitments</h2>
+    <ul>
+      <li>Native form controls with visible labels.</li>
+      <li>All actions work with a keyboard or screen reader.</li>
+      <li>Job acceptance is announced in a polite status message.</li>
+      <li>Job details are available as text, not only on a visual map.</li>
+      <li>Future driving routes must provide spoken turn-by-turn directions and accessible alternatives to visual-only navigation.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="updates-heading">
+    <h2 id="updates-heading">Your activity</h2>
+    <p id="announcements" role="status" aria-live="polite" aria-atomic="true">No job selected yet.</p>
+  </section>
+
+  <footer>
+    <p class="muted">Audio City Life development preview. Fictional company names and sample game values. Not affiliated with real rideshare, delivery, retail, or shipping companies.</p>
+  </footer>
+</main>
+<script>
+  const stateSelect = document.getElementById('state');
+  const citySelect = document.getElementById('city');
+  const careerSelect = document.getElementById('career');
+  const jobList = document.getElementById('job-list');
+  const status = document.getElementById('announcements');
+
+  const citiesByState = {
+    Texas: ['Dallas', 'Houston', 'Austin', 'San Antonio'],
+    Georgia: ['Atlanta', 'Savannah', 'Augusta'],
+    Florida: ['Miami', 'Orlando', 'Tampa', 'Jacksonville'],
+    California: ['Los Angeles', 'San Diego', 'San Francisco', 'Sacramento']
+  };
+
+  const jobs = [
+    { company: 'CityRide', role: 'Passenger driver', type: 'rideshare', description: 'Pick up a passenger and take them to a destination in the city.', pay: '$18.00 per completed trip' },
+    { company: 'QuickBite', role: 'Restaurant courier', type: 'food', description: 'Collect a prepared restaurant order and deliver it to a customer.', pay: '$8.50 per delivery, plus optional tip' },
+    { company: 'FreshCart', role: 'Grocery shopper', type: 'grocery', description: "Shop for a customer's grocery list, confirm substitutions, and prepare the order.", pay: '$14.00 per order, plus optional tip' },
+    { company: 'ParcelWorld', role: 'Package delivery driver', type: 'parcel', description: 'Collect packages at a local depot and deliver them to listed addresses.', pay: '$22.00 per route' },
+    { company: 'RoadLink Freight', role: 'Local freight driver', type: 'freight', description: 'Move a small freight load between a warehouse and a local business.', pay: '$95.00 per completed contract' }
+  ];
+
+  function updateCities() {
+    const cities = citiesByState[stateSelect.value];
+    citySelect.replaceChildren(...cities.map(city => {
+      const option = document.createElement('option');
+      option.value = city;
+      option.textContent = city;
+      return option;
+    }));
+  }
+
+  function renderJobs() {
+    const city = citySelect.value;
+    const state = stateSelect.value;
+    const type = careerSelect.value;
+    const matches = jobs.filter(job => type === 'all' || job.type === type);
+    jobList.replaceChildren();
+
+    if (!matches.length) {
+      const message = document.createElement('p');
+      message.textContent = 'No sample jobs match those filters.';
+      jobList.append(message);
+      status.textContent = 'No sample jobs match those filters.';
+      return;
+    }
+
+    matches.forEach(job => {
+      const article = document.createElement('article');
+      article.className = 'job';
+      const heading = document.createElement('h3');
+      heading.textContent = job.company + ' — ' + job.role;
+      const location = document.createElement('p');
+      location.textContent = 'Location: ' + city + ', ' + state;
+      const description = document.createElement('p');
+      description.textContent = job.description;
+      const pay = document.createElement('p');
+      pay.className = 'pay';
+      pay.textContent = 'Sample pay: ' + job.pay;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = 'View and accept this job';
+      button.addEventListener('click', () => {
+        status.textContent = 'Prototype only: you selected ' + job.company + ' ' + job.role + ' in ' + city + ', ' + state + '. No real job or account change was made.';
+      });
+      article.append(heading, location, description, pay, button);
+      jobList.append(article);
+    });
+    status.textContent = matches.length + ' sample jobs found in ' + city + ', ' + state + '.';
+  }
+
+  stateSelect.addEventListener('change', updateCities);
+  document.getElementById('job-filters').addEventListener('submit', event => {
+    event.preventDefault();
+    renderJobs();
+  });
+  updateCities();
+  renderJobs();
+</script>
+</body>
+</html>
