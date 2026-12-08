@@ -76,7 +76,15 @@ const updateJobUI = () => {
       ? "Delivery accepted. Visit Corner Market to pick up the parcel."
       : status === "picked-up"
         ? "Parcel picked up. Visit Community Plaza to deliver it."
-        : "No job accepted yet.";
+        : "No delivery job accepted yet.";
+  const stockStatus = saved.stockJob ? saved.stockJob.status : "not-started";
+  $("accept-stock-job").hidden = stockStatus !== "not-started";
+  $("complete-stock-job").hidden = !(stockStatus === "accepted" && saved.lastLocation === "Corner Market");
+  $("stock-job-state").textContent = stockStatus === "completed"
+    ? "Restocking shift completed. You earned 15 game credits."
+    : stockStatus === "accepted"
+      ? "Restocking shift accepted. Visit Corner Market to stock the shelves."
+      : "No restocking shift accepted yet.";
   $("wallet-status").textContent = "Wallet: " + (saved.credits || 0) + " game credits.";
 };
 const enterGame = (profile, announce) => {
@@ -132,6 +140,20 @@ $("accept-job").addEventListener("click", () => {
   persist();
   updateJobUI();
   $("job-state").textContent = "Job accepted. Visit Corner Market to pick up the parcel, then Community Plaza.";
+});
+$("accept-stock-job").addEventListener("click", () => {
+  if (saved.stockJob && saved.stockJob.status !== "not-started") return;
+  saved.stockJob = { id: "market-restocking", status: "accepted" };
+  persist();
+  updateJobUI();
+  $("stock-job-state").textContent = "Restocking shift accepted. Visit Corner Market and complete the shelf-restocking task.";
+});
+$("complete-stock-job").addEventListener("click", () => {
+  if (!saved.stockJob || saved.stockJob.status !== "accepted" || saved.lastLocation !== "Corner Market") return;
+  saved.stockJob.status = "completed";
+  saved.credits = (saved.credits || 0) + 15;
+  persist();
+  updateJobUI();
 });
 $("pickup-job").addEventListener("click", () => {
   if (!saved.job || saved.job.status !== "accepted" || saved.lastLocation !== "Corner Market") return;
