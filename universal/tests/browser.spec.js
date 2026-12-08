@@ -10,7 +10,7 @@ test("a player can create, save, explore, and complete the starter delivery", as
   await page.getByRole("button", { name: "Enter my neighborhood" }).click();
 
   await expect(page.getByRole("heading", { name: "Starter neighborhood" })).toBeFocused();
-  await expect(page.getByText(/Test Player/)).toBeVisible();
+  await expect(page.locator("#player-summary")).toContainText("Test Player");
 
   await page.getByRole("button", { name: "Accept delivery job" }).click();
   await page.getByRole("button", { name: "Visit Corner Market" }).click();
