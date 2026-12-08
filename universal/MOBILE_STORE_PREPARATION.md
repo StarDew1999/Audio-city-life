@@ -1,0 +1,42 @@
+# Mobile Store Preparation — Audio City Life
+
+## Current status
+This is a preparation checklist, not a claim that the game is ready for store submission. The current browser test is an early prototype. It does not yet provide accounts, cloud saves, multiplayer, production content, final art, or release-grade QA.
+
+## Mobile delivery approach
+- Keep the browser game as the primary cross-platform build.
+- Prepare a Capacitor-based Android and iOS wrapper after the browser experience and responsive controls are stable.
+- Keep platform-specific features behind reviewed adapters (push notifications, purchases if ever approved, haptics, and native accessibility).
+- Do not add paid gameplay, subscriptions, or paywalls. The launch plan is free.
+
+## Required before Google Play submission
+- A release-grade Android build, signed with a securely stored upload key.
+- Google Play developer account and verified identity/contact details.
+- Store listing: app name, short/full descriptions, icon, feature graphic, phone/tablet screenshots, and support contact.
+- Public privacy policy and accurate Data safety disclosures based on actual data flows.
+- Content rating questionnaire, target audience declarations, ads declaration, app access instructions, and permissions justification.
+- Closed testing and device/accessibility QA, followed by production access review where required.
+- Verify current target API, testing, and account requirements in Play Console before submission.
+
+## Required before Apple App Store submission
+- Apple Developer Program membership and App Store Connect access.
+- Release-grade iOS build, signing certificates, provisioning, and archive validation.
+- Store listing: app name, subtitle, description, keywords, support URL, privacy policy URL, screenshots, and app icon.
+- App privacy details, age rating, export compliance, content rights, and review notes.
+- TestFlight testing on supported iPhones/iPads, including VoiceOver and Dynamic Type.
+- Review Apple's current design, privacy, and submission requirements before upload.
+
+## Accessibility release gate
+- VoiceOver and TalkBack can navigate every screen and action in a logical order.
+- NVDA and JAWS browser testing is completed on supported desktop configurations.
+- Every meaningful image has concise alternative text; complex scenes also have a fuller text description.
+- No essential information is conveyed only through images, color, animation, or sound.
+- Text scaling, contrast, reduced motion, captions, keyboard navigation, and touch target sizing are tested.
+- Screen-reader announcements do not interrupt ongoing speech unnecessarily.
+- Accessibility issues blocking core gameplay prevent release.
+
+## Release safety
+- Preserve the existing game, backend, and player data during development.
+- Keep preview and production environments separate.
+- Do not submit or publish to either store without the owner's explicit approval.
+- Recheck official platform requirements immediately before submission; they can change.
