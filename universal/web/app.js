@@ -58,7 +58,8 @@ const saveSettings = () => {
     largeText: $("large-text").checked,
     highContrast: $("high-contrast").checked,
     reduceMotion: $("reduce-motion").checked,
-    sound: $("sound-toggle").checked
+    sound: $("sound-toggle").checked,
+    volume: $("sound-volume").valueAsNumber
   };
   persist();
 };
@@ -156,6 +157,7 @@ document.querySelectorAll("[data-location]").forEach((button) => {
     saved.lastLocation = place;
     persist();
     $("location-status").textContent = "You are visiting " + place + ". " + button.parentElement.querySelector("p").textContent + " Your last location is saved on this device.";
+    playSound("footstepsConcrete");
     updateJobUI();
   });
 });
