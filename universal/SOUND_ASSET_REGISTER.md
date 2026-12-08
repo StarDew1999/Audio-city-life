@@ -14,6 +14,17 @@
 - Candidate for varied real-world recordings: Freesound. Verify each individual sound page and accept only CC0 or CC BY licenses that permit the intended game use; reject NonCommercial and unclear licenses. Example CC0 field recording: https://freesound.org/people/WhisperingEarth/sounds/799143/ (recorded with a mobile microphone; birdsong and distant dog bark).
 - Candidate recordings are not yet integrated into the game. Each must be downloaded, auditioned, checked for provenance/license, stored with the project, and tested in-browser before being marked approved.
 
+## Footwear-specific footsteps feature
+- Design requirement: footsteps should reflect the character's equipped footwear, not use one generic sound for every outfit. Initial footwear categories: sneakers/trainers, high heels, boots, and dress shoes; additional shoe types can be added later.
+- Where possible, pair footwear with the ground surface (for example, sneaker-on-concrete, heel-on-hard-floor, boot-on-gravel/wood) and walking/running pace. Do not simply pitch-shift or synthesize one recording to pretend it is another shoe type.
+- Use several genuine takes per footwear/surface combination where available, with variation to avoid an obviously repeated loop. If no verified recording exists for a combination, use a clearly identified fallback or no shoe-specific sound; never mislabel another sound.
+- Every candidate below is a research lead only. Listing/index metadata is not proof that the audio has been auditioned or that the original license has been independently confirmed. Before download/integration: preview the actual audio, inspect the original creator/source page and license, then download, prepare, and test it.
+- Sneakers on gravel/leaves candidate: **01-21 Footsteps, sneakers on gravel and leaves.wav**, SpliceSound, Freesound ID 218304; listing reports CC0. https://freesound.org/people/SpliceSound/sounds/218304/
+- High heels candidate: **Womens Shoes (3)**, OwlStorm, Freesound ID 151207; creator's page states CC0. https://freesound.org/people/OwlStorm/sounds/151207/
+- Boots candidate: **Footsteps w Clothes Loop**, qubodup, Freesound ID 816018; listing reports CC0; described as heavy boots on tile with clothing movement. https://freesound.org/people/qubodup/sounds/816018/
+- Dress shoes candidate: **Footsteps one person CLEAN**, RaggedyAngst; SoundSpool listing reports CC0 and links to Freesound. Verify the original Freesound license before use. https://soundspool.com/sounds/footsteps-one-person-clean
+- Status for all footwear candidates: **not auditioned by the project team, not downloaded, and not integrated**. Do not claim these are in-game sounds yet.
+
 ## Production requirements
 - Keep a record of each sound's exact source, creator, license, and original filename before shipping.
 - Prefer genuine field recordings for animals and real-world environments when the recording and license are verified.
