@@ -12,25 +12,25 @@ const app = read("app.js");
 const sw = read("sw.js");
 const manifest = JSON.parse(read("manifest.webmanifest"));
 
-const ids = [...html.matchAll(/\\bid="([^"]+)"/g)].map((match) => match[1]);
+const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
 const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
 assert.deepEqual([...new Set(duplicates)], [], "HTML must not contain duplicate IDs");
 
-const referencedIds = [...app.matchAll(/\\$\\("([^"]+)"\\)/g)].map((match) => match[1]);
+const referencedIds = [...app.matchAll(/\$\("([^"]+)"\)/g)].map((match) => match[1]);
 const missingIds = [...new Set(referencedIds.filter((id) => !ids.includes(id)))];
 assert.deepEqual(missingIds, [], "Every JavaScript ID lookup must exist in index.html");
 
-assert.ok(!html.includes("\\\\n<button id=\\"complete-job\\""), "HTML must not contain a literal \\n before the delivery button");
+assert.ok(!html.includes("\\n<button id=\"complete-job\""), "HTML must not contain a literal backslash-n before the delivery button");
 assert.ok(html.includes('id="pickup-job"') && html.includes('id="complete-job"'), "Delivery controls must both exist");
 assert.ok(html.includes('aria-labelledby="welcome-title"'), "Welcome section must have a named heading");
 assert.ok(html.includes('id="sound-description"'), "Sound cues must have a text description");
 
-const assetList = sw.match(/const ASSETS = \\[([\\s\\S]*?)\\];/);
+const assetList = sw.match(/const ASSETS = \[([\s\S]*?)\];/);
 assert.ok(assetList, "Service worker must declare its offline asset list");
 const assets = JSON.parse("[" + assetList[1] + "]");
 for (const asset of assets) {
-  const localPath = asset === "./" ? webRoot : join(webRoot, asset.replace(/^\\.\\//, ""));
-  assert.ok(existsSync(localPath), `Service-worker asset is missing: ${asset}`);
+  const localPath = asset === "./" ? webRoot : join(webRoot, asset.replace(/^\.\//, ""));
+  assert.ok(existsSync(localPath), "Service-worker asset is missing: " + asset);
 }
 
 assert.ok(manifest.name === "Audio City Life", "Web manifest must identify the game");
