@@ -69,6 +69,7 @@ test("a player can complete a market restocking shift and save the reward", asyn
   await page.getByRole("button", { name: "Accept market restocking shift" }).click();
   await expect(page.getByText("Restocking shift accepted. Visit Corner Market to stock the shelves.")).toBeVisible();
   await page.getByRole("button", { name: "Visit Corner Market" }).click();
+  await expect(page.getByRole("button", { name: "Buy and place furnishing" })).toBeDisabled();
   await page.getByRole("button", { name: "Finish shelf-restocking shift" }).click();
   await expect(page.getByText("Wallet: 15 game credits.")).toBeVisible();
   await expect(page.getByText("Restocking shift completed. You earned 15 game credits.")).toBeVisible();
