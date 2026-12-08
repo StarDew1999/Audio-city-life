@@ -31,14 +31,35 @@ if (saved.profile) {
 const SOUND_ASSETS = {
   footstepsConcrete: "https://static.3dvalley.com/kn/impact-sounds.footstep_concrete_000/footstep_concrete_000.mp3"
 };
-const playSound = (name) => {
-  if (!$("sound-toggle").checked || !$("sound-volume").valueAsNumber) return;
+const playSound = (name, testMode = false) => {
+  if (!$("sound-toggle").checked || !$("sound-volume").valueAsNumber) {
+    if (testMode) $("sound-description").textContent = "Sound effects are muted or the volume is at zero. Turn them on and raise the volume to test playback.";
+    return Promise.resolve(false);
+  }
   const source = SOUND_ASSETS[name];
-  if (!source) return;
-  const sound = new Audio(source);
+  if (!source) {
+    if (testMode) $("sound-description").textContent = "This sound is not available yet.";
+    return Promise.resolve(false);
+  }
+  const sound = new Audio();
+  sound.preload = "auto";
   sound.volume = $("sound-volume").valueAsNumber / 100;
-  sound.play().catch(() => {
-    $("sound-description").textContent = "Sound description: footsteps on a hard concrete path. The sound file could not be loaded right now.";
+  if (testMode) {
+    $("sound-description").textContent = "Sound test: loading the real footstep recording.";
+    sound.addEventListener("ended", () => {
+      $("sound-description").textContent = "Sound test complete. The footstep recording played to the end.";
+    }, { once: true });
+    sound.addEventListener("error", () => {
+      $("sound-description").textContent = "Sound test failed. The footstep recording could not be loaded or decoded.";
+    }, { once: true });
+  }
+  sound.src = source;
+  return sound.play().then(() => {
+    if (testMode) $("sound-description").textContent = "Sound test: the footstep recording is playing.";
+    return true;
+  }).catch(() => {
+    if (testMode) $("sound-description").textContent = "Sound test failed. The footstep recording could not be played. Check the connection and try again.";
+    return false;
   });
 };
 const applySettings = () => {
@@ -296,8 +317,7 @@ $("test-sound").addEventListener("click", () => {
     $("sound-description").textContent = "Sound effects are turned off. Turn them on to test footsteps.";
     return;
   }
-  $("sound-description").textContent = "Sound description: one footstep on a concrete path.";
-  playSound("footstepsConcrete");
+  playSound("footstepsConcrete", true);
 });
 $("sound-toggle").addEventListener("change", () => {
   saveSettings();
