@@ -34,9 +34,8 @@ test("accessibility preferences can be changed and persist after reload", async 
   await page.goto("/");
   await page.getByRole("button", { name: "Begin character setup" }).click();
   await page.getByLabel("Character name").fill("Settings Tester");
-  await page.getByRole("button", { name: "Enter my neighborhood" }).click();
-
   await page.getByLabel("Blind or low vision").check();
+  await page.getByRole("button", { name: "Enter my neighborhood" }).click();
   await page.getByLabel("Larger text").check();
   await page.getByLabel("High contrast").check();
   await page.getByLabel("Reduce motion").uncheck();
@@ -67,7 +66,7 @@ test("a player can complete a market restocking shift and save the reward", asyn
   await page.getByRole("button", { name: "Enter my neighborhood" }).click();
 
   await page.getByRole("button", { name: "Accept market restocking shift" }).click();
-  await expect(page.getByText("Restocking shift accepted. Visit Corner Market to stock the shelves.")).toBeVisible();
+  await expect(page.getByText("Restocking shift accepted. Visit Corner Market and complete the shelf-restocking task.")).toBeVisible();
   await page.getByRole("button", { name: "Visit Corner Market" }).click();
   await expect(page.getByRole("button", { name: "Buy and place furnishing" })).toBeDisabled();
   await page.getByRole("button", { name: "Finish shelf-restocking shift" }).click();
