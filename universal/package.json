@@ -9,7 +9,8 @@
     "cap:ios": "cap open ios",
     "android:add": "cap add android",
     "ios:add": "cap add ios",
-    "test:browser": "node --check web/app.js && node scripts/validate-browser-build.mjs"
+    "test:browser": "node --check web/app.js && node scripts/validate-browser-build.mjs",
+    "test:e2e": "playwright test --config playwright.config.js"
   },
   "dependencies": {
     "@capacitor/core": "9.1.0",
