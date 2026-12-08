@@ -196,7 +196,7 @@ $("test-sound").addEventListener("click", () => {
 $("sound-toggle").addEventListener("change", () => {
   saveSettings();
   $("settings-status").textContent = $("sound-toggle").checked
-    ? "Sound preference enabled and saved. Licensed game audio will be added in a later build."
+    ? "Sound effects enabled and saved. Use Test footsteps sound to check playback."
     : "Game sounds are muted and this preference is saved.";
 });
 })();
