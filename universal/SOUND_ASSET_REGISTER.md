@@ -24,3 +24,11 @@
 
 ## Not yet included
 This is a first audio integration step, not a complete soundscape. Animal calls, vehicle engines, doors, weather, ambient city sound, and music still need individually verified assets and gameplay triggers.
+
+## Verified field-recording candidate for the next audio update
+- **Walking on pavement.wav** by JohnsonBrandEditing — original Freesound page: https://freesound.org/people/JohnsonBrandEditing/sounds/244310/
+- Recording notes: creator describes using an Olympus field recorder near their feet while walking around a parking lot; the recording includes pavement/concrete footsteps, some birds, and light wind.
+- Format listed on the source page: WAV, 48 kHz, 24-bit stereo, 53.006 seconds, 14.6 MB.
+- License listed on the original Freesound page: Creative Commons 0 (CC0), permitting commercial reuse without asking permission.
+- Status: provenance and license checked from the original source listing; **not yet downloaded, auditioned, converted, or integrated**. Do not mark as an in-game asset until those steps and browser/device playback tests are complete.
+- Source evidence: https://freesound.org/people/JohnsonBrandEditing/sounds/244310/
