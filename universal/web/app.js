@@ -103,8 +103,16 @@ const updateHomeUI = () => {
     option.textContent = item.name + " — " + item.cost + " credits" + (option.disabled ? " (already owned)" : "");
   });
   $("buy-home-furniture").disabled = saved.lastLocation !== "your home" || !select.value || items.some((owned) => owned.id === select.value);
+  const ownedSelect = $("home-owned-furniture");
+  const selectedOwned = ownedSelect.value;
+  ownedSelect.replaceChildren(new Option(items.length ? "Choose owned furniture" : "No furniture owned yet", ""));
+  items.forEach((item) => ownedSelect.add(new Option(item.name, item.id)));
+  if (items.some((item) => item.id === selectedOwned)) ownedSelect.value = selectedOwned;
+  ownedSelect.disabled = items.length === 0 || saved.lastLocation !== "your home";
+  $("home-room").disabled = saved.lastLocation !== "your home";
+  $("move-home-furniture").disabled = saved.lastLocation !== "your home" || !ownedSelect.value;
   $("home-items-status").textContent = items.length
-    ? "Furniture in your home: " + items.map((item) => item.name + ". " + item.description).join(" ")
+    ? "Furniture in your home: " + items.map((item) => item.name + " in the " + (item.room || "Bedroom") + ". " + item.description).join(" ")
     : "Your home is ready for its first furnishing. No furniture purchased yet.";
   $("home-purchase-status").textContent = "Home furnishing is available while you are at home. Each item is a one-time purchase.";
 };
@@ -158,6 +166,26 @@ $("continue-saved").addEventListener("click", () => {
 });
 
 $("home-furniture").addEventListener("change", updateHomeUI);
+$("home-owned-furniture").addEventListener("change", () => {
+  $("move-home-furniture").disabled = saved.lastLocation !== "your home" || !$("home-owned-furniture").value;
+});
+$("move-home-furniture").addEventListener("click", () => {
+  if (saved.lastLocation !== "your home") {
+    $("home-layout-status").textContent = "Return home before moving furniture.";
+    return;
+  }
+  const item = (saved.homeItems || []).find((entry) => entry.id === $("home-owned-furniture").value);
+  if (!item) {
+    $("home-layout-status").textContent = "Choose a furnishing you already own.";
+    return;
+  }
+  item.room = $("home-room").value;
+  persist();
+  updateHomeUI();
+  $("home-owned-furniture").value = item.id;
+  $("move-home-furniture").disabled = false;
+  $("home-layout-status").textContent = item.name + " moved to the " + item.room + ". " + item.description;
+});
 $("buy-home-furniture").addEventListener("click", () => {
   if (saved.lastLocation !== "your home") {
     $("home-purchase-status").textContent = "Return home before buying or placing furniture.";
@@ -181,7 +209,7 @@ $("buy-home-furniture").addEventListener("click", () => {
     return;
   }
   saved.credits -= item.cost;
-  items.push({ id: $("home-furniture").value, name: item.name, description: item.description });
+  items.push({ id: $("home-furniture").value, name: item.name, description: item.description, room: "Bedroom" });
   saved.homeItems = items;
   persist();
   updateHomeUI();
