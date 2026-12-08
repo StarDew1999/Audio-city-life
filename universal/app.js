@@ -1,12 +1,52 @@
 (() => {
 "use strict";
-const root=document.documentElement;
-const status=document.getElementById("mode-status");
-const settingsStatus=document.getElementById("settings-status");
-document.getElementById("start-solo").addEventListener("click",()=>{status.textContent="Solo preview selected. Your personal world foundation is being prepared.";});
-document.getElementById("start-social").addEventListener("click",()=>{status.textContent="Social preview selected. Multiplayer is planned, but online play is not active in this foundation build.";});
-document.getElementById("large-text").addEventListener("change",event=>{root.classList.toggle("large-text",event.target.checked);settingsStatus.textContent=event.target.checked?"Larger text enabled.":"Standard text size enabled.";});
-document.getElementById("high-contrast").addEventListener("change",event=>{root.classList.toggle("high-contrast",event.target.checked);settingsStatus.textContent=event.target.checked?"High contrast enabled.":"Standard contrast enabled.";});
-document.getElementById("reduce-motion").addEventListener("change",event=>{root.dataset.reduceMotion=String(event.target.checked);settingsStatus.textContent=event.target.checked?"Reduced motion preference enabled.":"Reduced motion preference disabled.";});
-document.getElementById("sound-toggle").addEventListener("change",event=>{settingsStatus.textContent=event.target.checked?"Sound preference enabled. Audio playback will be added with licensed sound assets.":"Game sounds are muted.";});
+const $ = (id) => document.getElementById(id);
+const root = document.documentElement;
+const setup = $("character-setup"), game = $("game");
+$("begin").addEventListener("click", () => {
+  $("welcome").hidden = true;
+  setup.hidden = false;
+  $("player-name").focus();
+});
+$("enter-world").addEventListener("click", () => {
+  const name = $("player-name").value.trim();
+  if (!name) {
+    $("setup-status").textContent = "Please enter a character name before entering the neighborhood.";
+    $("player-name").focus();
+    return;
+  }
+  const style = $("character-style").selectedOptions[0].textContent;
+  const home = $("starter-home").selectedOptions[0].textContent;
+  $("player-summary").textContent = name + " · " + style + " · Home: " + home;
+  setup.hidden = true;
+  game.hidden = false;
+  $("location-status").textContent = "Welcome home, " + name + ". You are starting at your " + home.toLowerCase() + ". Choose a neighborhood location to visit.";
+  $("game").scrollIntoView({block:"start"});
+  $("neighborhood-heading").focus?.();
+});
+document.querySelectorAll("[data-location]").forEach((button) => {
+  button.addEventListener("click", () => {
+    $("location-status").textContent = "You are visiting " + button.dataset.location + ". " + button.parentElement.querySelector("p").textContent;
+  });
+});
+$("return-home").addEventListener("click", () => {
+  $("location-status").textContent = "You returned home. Your neighborhood is ready whenever you are.";
+});
+$("large-text").addEventListener("change", (event) => {
+  root.classList.toggle("large-text", event.target.checked);
+  $("settings-status").textContent = event.target.checked ? "Larger text enabled." : "Standard text size enabled.";
+});
+$("high-contrast").addEventListener("change", (event) => {
+  root.classList.toggle("high-contrast", event.target.checked);
+  $("settings-status").textContent = event.target.checked ? "High contrast enabled." : "Standard contrast enabled.";
+});
+$("reduce-motion").addEventListener("change", (event) => {
+  root.dataset.reduceMotion = String(event.target.checked);
+  $("settings-status").textContent = event.target.checked ? "Reduced motion preference enabled." : "Reduced motion preference disabled.";
+});
+$("sound-toggle").addEventListener("change", (event) => {
+  $("settings-status").textContent = event.target.checked
+    ? "Sound preference enabled. Licensed game audio will be added in a later build."
+    : "Game sounds are muted.";
+});
 })();
