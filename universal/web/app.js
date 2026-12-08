@@ -165,6 +165,7 @@ $("return-home").addEventListener("click", () => {
   saved.lastLocation = "your home";
   persist();
   $("location-status").textContent = "You returned home. Your last location is saved on this device.";
+  updateJobUI();
 });
 $("large-text").addEventListener("change", () => {
   root.classList.toggle("large-text", $("large-text").checked);
