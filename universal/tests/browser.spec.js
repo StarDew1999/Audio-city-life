@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import axe from "axe-core";
 
 test("a player can create, save, explore, and complete the starter delivery", async ({ page }) => {
   await page.goto("/");
@@ -39,7 +40,7 @@ test("accessibility preferences can be changed and persist after reload", async 
   await page.getByLabel("Larger text").check();
   await page.getByLabel("High contrast").check();
   await page.getByLabel("Reduce motion").uncheck();
-  await page.getByLabel("Sound effects").check();
+  await page.getByRole("checkbox", { name: "Sound effects" }).check();
   await page.locator("#sound-volume").evaluate((element) => {
     element.value = "80";
     element.dispatchEvent(new Event("input", { bubbles: true }));
@@ -55,7 +56,7 @@ test("accessibility preferences can be changed and persist after reload", async 
   await expect(page.locator("html")).toHaveClass(/high-contrast/);
   await expect(page.locator("html")).toHaveAttribute("data-reduce-motion", "false");
   await expect(page.getByLabel("Blind or low vision")).toBeChecked();
-  await expect(page.getByLabel("Sound effects")).toBeChecked();
+  await expect(page.getByRole("checkbox", { name: "Sound effects" })).toBeChecked();
   await expect(page.locator("#sound-volume")).toHaveValue("80");
 });
 
@@ -102,4 +103,31 @@ test("a player can earn credits, furnish their home, and keep the furnishing aft
   await expect(page.getByText("Wallet: 5 game credits.")).toBeVisible();
   await expect(page.getByText(/Furniture in your home: Warm bedside lamp/)).toBeVisible();
   await expect(page.getByLabel("Choose a furnishing").locator('option[value="lamp"]')).toBeDisabled();
+});
+
+
+test("welcome, character setup, and neighborhood expose an accessible screen-reader structure", async ({ page }) => {
+  const scanVisiblePage = async (stage) => {
+    await page.addScriptTag({ content: axe.source });
+    const results = await page.evaluate(async () => window.axe.run(document, {
+      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"] }
+    }));
+    const summary = results.violations.map((violation) => ({
+      id: violation.id,
+      impact: violation.impact,
+      description: violation.description,
+      nodes: violation.nodes.map((node) => node.target.join(" "))
+    }));
+    expect(summary, `Accessibility violations on ${stage}: ${JSON.stringify(summary, null, 2)}`).toEqual([]);
+  };
+
+  await page.goto("/");
+  await scanVisiblePage("welcome screen");
+
+  await page.getByRole("button", { name: "Begin character setup" }).click();
+  await scanVisiblePage("character setup");
+
+  await page.getByLabel("Character name").fill("VoiceOver Tester");
+  await page.getByRole("button", { name: "Enter my neighborhood" }).click();
+  await scanVisiblePage("starter neighborhood");
 });
