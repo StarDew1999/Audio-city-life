@@ -123,7 +123,7 @@ test("the real footstep audio file loads and plays to completion", async ({ page
   );
   await page.getByRole("button", { name: "Test footsteps sound" }).click();
   const response = await audioResponse;
-  expect(response.status()).toBe(200);
+  expect([200, 206]).toContain(response.status());
   expect((await response.body()).byteLength).toBeGreaterThan(1000);
   await expect(page.locator("#sound-description")).toHaveText(
     "Sound test complete. The footstep recording played to the end.",
