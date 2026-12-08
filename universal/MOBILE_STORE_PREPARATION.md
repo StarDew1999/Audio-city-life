@@ -40,3 +40,14 @@ This is a preparation checklist, not a claim that the game is ready for store su
 - Keep preview and production environments separate.
 - Do not submit or publish to either store without the owner's explicit approval.
 - Recheck official platform requirements immediately before submission; they can change.
+
+
+## Official platform references checked December 8, 2026
+- Capacitor documentation: https://capacitorjs.com/docs
+- Capacitor iOS setup: https://capacitorjs.com/docs/ios
+- Google Play testing requirements: https://support.google.com/googleplay/android-developer/answer/14151465
+- Google Play testing tracks: https://support.google.com/googleplay/android-developer/answer/9845334
+- Apple App Store submission: https://developer.apple.com/app-store/submitting/
+- Apple App Review submission details: https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-app/
+
+Platform rules must be rechecked at submission time. A successful upload or completed checklist does not guarantee store approval.
