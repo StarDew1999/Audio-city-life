@@ -10,3 +10,8 @@ button.primary{background:#d5e9ff;color:#10233a;border-color:#fff}button:focus-v
 .setting{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-block:.7rem;border-bottom:1px solid #66809f}.setting input{width:1.5rem;height:1.5rem;flex:0 0 auto;accent-color:#a8d3ff}
 footer{padding-block:1rem 2rem;color:#c5d4e7;font-size:.9rem}.large-text{font-size:1.2rem}.high-contrast{background:#000;color:#fff}.high-contrast .panel,.high-contrast .location,.high-contrast .scene-card{background:#000;border-color:#fff}.high-contrast button{background:#000;color:#fff;border-color:#fff}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.access-field{margin-block:1.25rem;padding:1rem;border:2px solid #7795b8;border-radius:.8rem}
+.access-field legend{padding-inline:.35rem;font-weight:700}
+.access-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.65rem}
+.access-options label{display:flex;align-items:flex-start;gap:.65rem;padding:.55rem;border:1px solid #7795b8;border-radius:.5rem}
+.access-options input{width:1.25rem;height:1.25rem;flex:0 0 auto;margin-top:.25rem;accent-color:#a8d3ff}
