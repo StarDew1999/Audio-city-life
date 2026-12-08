@@ -15,3 +15,7 @@ footer{padding-block:1rem 2rem;color:#c5d4e7;font-size:.9rem}.large-text{font-si
 .access-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.65rem}
 .access-options label{display:flex;align-items:flex-start;gap:.65rem;padding:.55rem;border:1px solid #7795b8;border-radius:.5rem}
 .access-options input{width:1.25rem;height:1.25rem;flex:0 0 auto;margin-top:.25rem;accent-color:#a8d3ff}
+
+#sound-volume{width:100%;min-height:2.5rem;accent-color:#a8d3ff}
+#sound-volume-value{font-weight:700;color:#d5e9ff}
+#test-sound{margin-block:.5rem}
