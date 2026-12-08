@@ -15,6 +15,8 @@ test("a player can create, save, explore, and complete the starter delivery", as
   await page.getByRole("button", { name: "Accept delivery job" }).click();
   await page.getByRole("button", { name: "Visit Corner Market" }).click();
   await page.getByRole("button", { name: "Pick up parcel at Corner Market" }).click();
+  await page.getByRole("button", { name: "Return to my home" }).click();
+  await expect(page.getByRole("button", { name: "Complete delivery at Community Plaza" })).toBeHidden();
   await page.getByRole("button", { name: "Visit Community Plaza" }).click();
   await page.getByRole("button", { name: "Complete delivery at Community Plaza" }).click();
 
