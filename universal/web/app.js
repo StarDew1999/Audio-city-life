@@ -21,6 +21,10 @@ if (saved.profile) {
   $("player-name").value = saved.profile.name || "";
   $("character-style").value = saved.profile.style || "adventurer";
   $("starter-home").value = saved.profile.home || "cozy";
+  (saved.profile.accessNeeds || []).forEach((need) => {
+    const option = Array.from(document.querySelectorAll('input[name="character-access"]')).find((item) => item.value === need);
+    if (option) option.checked = true;
+  });
   $("saved-profile-status").textContent = "A character is saved on this device. You can continue or create a different character.";
   $("continue-saved").hidden = false;
 }
