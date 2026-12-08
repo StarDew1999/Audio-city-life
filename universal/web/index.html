@@ -29,6 +29,19 @@
 <div class="field"><label for="player-name">Character name</label><input id="player-name" name="player-name" maxlength="24" autocomplete="nickname" placeholder="Enter a name"></div>
 <div class="field"><label for="character-style">Character appearance</label><select id="character-style"><option value="adventurer">Everyday adventurer</option><option value="builder">Builder outfit</option><option value="explorer">Outdoor explorer outfit</option></select></div>
 <div class="field"><label for="starter-home">Choose your starter home</label><select id="starter-home"><option value="cozy">Cozy apartment</option><option value="cottage">Small garden cottage</option><option value="loft">City loft</option></select></div>
+<fieldset class="access-field"><legend>Disability and access needs (optional)</legend>
+<p>Choose any that describe your character. These choices are optional, can be changed later, and never limit which jobs or activities are available.</p>
+<div class="access-options">
+<label><input type="checkbox" name="character-access" value="Blind or low vision"> Blind or low vision</label>
+<label><input type="checkbox" name="character-access" value="Deaf or hard of hearing"> Deaf or hard of hearing</label>
+<label><input type="checkbox" name="character-access" value="Mobility disability or wheelchair user"> Mobility disability or wheelchair user</label>
+<label><input type="checkbox" name="character-access" value="Limb difference or prosthetic"> Limb difference or prosthetic</label>
+<label><input type="checkbox" name="character-access" value="Autism or other neurodivergence"> Autism or other neurodivergence</label>
+<label><input type="checkbox" name="character-access" value="Learning or intellectual disability"> Learning or intellectual disability</label>
+<label><input type="checkbox" name="character-access" value="Speech or communication disability"> Speech or communication disability</label>
+<label><input type="checkbox" name="character-access" value="Chronic illness or invisible disability"> Chronic illness or invisible disability</label>
+</div>
+</fieldset>
 <button id="enter-world" class="primary" type="button">Enter my neighborhood</button>
 <p id="setup-status" class="status" role="status" aria-live="polite"></p>
 </section>
@@ -74,7 +87,7 @@
 <p>Pick up a small parcel at Corner Market and deliver it to Community Plaza. Reward: 25 game credits.</p>
 <p id="job-state" class="status" role="status" aria-live="polite">No job accepted yet.</p>
 <button id="accept-job" type="button">Accept delivery job</button>
-<button id="complete-job" type="button" hidden>Complete delivery at Community Plaza</button>
+<button id="pickup-job" type="button" hidden>Pick up parcel at Corner Market</button>\n<button id="complete-job" type="button" hidden>Complete delivery at Community Plaza</button>
 </div>
 <p id="wallet-status" class="status" aria-live="polite">Wallet: 0 game credits.</p>
 </div>
@@ -90,7 +103,7 @@
 
 <section class="panel" aria-labelledby="accessibility-promise">
 <h2 id="accessibility-promise">Picture descriptions and accessibility</h2>
-<p>Every meaningful picture will have a useful name and description. This applies to characters, animals, buildings, maps, vehicles, and inventory items. Complex scenes will also have fuller descriptions. Important instructions will be available as text, not only as pictures, colors, or sounds. We will test with VoiceOver, TalkBack, NVDA, and JAWS.</p>
+<p>Character creation includes optional disability and access-needs choices. These are identity and representation options, not restrictions on gameplay. Every meaningful picture will have a useful name and description. This applies to characters, animals, buildings, maps, vehicles, and inventory items. Complex scenes will also have fuller descriptions. Important instructions will be available as text, not only as pictures, colors, or sounds. We will test with VoiceOver, TalkBack, NVDA, and JAWS.</p>
 </section>
 <section class="panel" aria-labelledby="promise-heading">
 <h2 id="promise-heading">Our promises</h2>
