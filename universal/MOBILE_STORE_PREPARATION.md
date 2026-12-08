@@ -5,7 +5,7 @@ This is a preparation checklist, not a claim that the game is ready for store su
 
 ## Mobile delivery approach
 - Keep the browser game as the primary cross-platform build.
-- Prepare a Capacitor-based Android and iOS wrapper after the browser experience and responsive controls are stable.
+- A Capacitor 9.1.0 wrapper and native app configuration have been added. The web client is isolated in `web/`, and the native wrapper points to that folder. Android/iOS native projects still need to be generated, built, signed, and tested on the required development machines.
 - Keep platform-specific features behind reviewed adapters (push notifications, purchases if ever approved, haptics, and native accessibility).
 - Do not add paid gameplay, subscriptions, or paywalls. The launch plan is free.
 
@@ -15,7 +15,7 @@ This is a preparation checklist, not a claim that the game is ready for store su
 - Store listing: app name, short/full descriptions, icon, feature graphic, phone/tablet screenshots, and support contact.
 - Public privacy policy and accurate Data safety disclosures based on actual data flows.
 - Content rating questionnaire, target audience declarations, ads declaration, app access instructions, and permissions justification.
-- Closed testing and device/accessibility QA, followed by production access review where required.
+- Closed testing and device/accessibility QA, followed by production access review where required. Google currently requires new personal developer accounts created after November 13, 2023 to complete a closed test with at least 12 testers opted in continuously for 14 days before applying for production access; confirm whether the existing account type is subject to this rule.
 - Verify current target API, testing, and account requirements in Play Console before submission.
 
 ## Required before Apple App Store submission
@@ -23,7 +23,7 @@ This is a preparation checklist, not a claim that the game is ready for store su
 - Release-grade iOS build, signing certificates, provisioning, and archive validation.
 - Store listing: app name, subtitle, description, keywords, support URL, privacy policy URL, screenshots, and app icon.
 - App privacy details, age rating, export compliance, content rights, and review notes.
-- TestFlight testing on supported iPhones/iPads, including VoiceOver and Dynamic Type.
+- TestFlight testing on supported iPhones/iPads, including VoiceOver and Dynamic Type. An authorized App Store Connect role is required to submit a build for review.
 - Review Apple's current design, privacy, and submission requirements before upload.
 
 ## Accessibility release gate
