@@ -40,7 +40,7 @@ test("accessibility preferences can be changed and persist after reload", async 
   await page.getByLabel("Larger text").check();
   await page.getByLabel("High contrast").check();
   await page.getByLabel("Reduce motion").uncheck();
-  await page.getByRole("checkbox", { name: "Sound effects" }).check();
+  await page.locator("#sound-toggle").check();
   await page.locator("#sound-volume").evaluate((element) => {
     element.value = "80";
     element.dispatchEvent(new Event("input", { bubbles: true }));
@@ -56,7 +56,7 @@ test("accessibility preferences can be changed and persist after reload", async 
   await expect(page.locator("html")).toHaveClass(/high-contrast/);
   await expect(page.locator("html")).toHaveAttribute("data-reduce-motion", "false");
   await expect(page.getByLabel("Blind or low vision")).toBeChecked();
-  await expect(page.getByRole("checkbox", { name: "Sound effects" })).toBeChecked();
+  await expect(page.locator("#sound-toggle")).toBeChecked();
   await expect(page.locator("#sound-volume")).toHaveValue("80");
 });
 
