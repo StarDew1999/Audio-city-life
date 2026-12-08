@@ -1,6 +1,9 @@
 (() => {
 "use strict";
 const $ = (id) => document.getElementById(id);
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+}
 const root = document.documentElement;
 const setup = $("character-setup"), game = $("game");
 $("begin").addEventListener("click", () => {
