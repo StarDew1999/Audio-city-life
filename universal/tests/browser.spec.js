@@ -111,6 +111,30 @@ test("a player can earn credits, furnish their home, and keep the furnishing aft
 });
 
 
+test("the real footstep audio file loads and plays to completion", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Begin character setup" }).click();
+  await page.getByLabel("Character name").fill("Audio Playback Tester");
+  await page.getByRole("button", { name: "Enter my neighborhood" }).click();
+
+  await page.locator("#sound-toggle").check();
+  const audioResponse = page.waitForResponse((response) =>
+    response.url().includes("footstep_concrete_000.mp3")
+  );
+  await page.getByRole("button", { name: "Test footsteps sound" }).click();
+  const response = await audioResponse;
+  expect(response.status()).toBe(200);
+  expect((await response.body()).byteLength).toBeGreaterThan(1000);
+  await expect(page.locator("#sound-description")).toHaveText(
+    "Sound test complete. The footstep recording played to the end.",
+    { timeout: 15000 }
+  );
+
+  await page.locator("#sound-toggle").uncheck();
+  await page.getByRole("button", { name: "Test footsteps sound" }).click();
+  await expect(page.locator("#sound-description")).toContainText("Sound effects are turned off");
+});
+
 test("welcome, character setup, and neighborhood expose an accessible screen-reader structure", async ({ page }) => {
   const scanVisiblePage = async (stage) => {
     await page.addScriptTag({ content: axe.source });
@@ -134,5 +158,11 @@ test("welcome, character setup, and neighborhood expose an accessible screen-rea
 
   await page.getByLabel("Character name").fill("VoiceOver Tester");
   await page.getByRole("button", { name: "Enter my neighborhood" }).click();
-  await scanVisiblePage("starter neighborhood");
+  await scanVisiblePage("starter neighborhood and home controls");
+
+  await page.getByRole("button", { name: "Visit Corner Market" }).click();
+  await scanVisiblePage("market location and job controls");
+
+  await page.getByRole("button", { name: "Return to my home" }).click();
+  await scanVisiblePage("home furnishing and room placement controls");
 });
