@@ -36,9 +36,26 @@ test("accessibility preferences can be changed and persist after reload", async 
   await page.getByLabel("Character name").fill("Settings Tester");
   await page.getByRole("button", { name: "Enter my neighborhood" }).click();
 
+  await page.getByLabel("Blind or low vision").check();
   await page.getByLabel("Larger text").check();
+  await page.getByLabel("High contrast").check();
+  await page.getByLabel("Reduce motion").uncheck();
+  await page.getByLabel("Sound effects").check();
+  await page.locator("#sound-volume").evaluate((element) => {
+    element.value = "80";
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+
   await expect(page.locator("html")).toHaveClass(/large-text/);
+  await expect(page.locator("html")).toHaveClass(/high-contrast/);
+  await expect(page.locator("html")).toHaveAttribute("data-reduce-motion", "false");
+
   await page.reload();
   await page.getByRole("button", { name: "Continue saved character" }).click();
   await expect(page.locator("html")).toHaveClass(/large-text/);
+  await expect(page.locator("html")).toHaveClass(/high-contrast/);
+  await expect(page.locator("html")).toHaveAttribute("data-reduce-motion", "false");
+  await expect(page.getByLabel("Blind or low vision")).toBeChecked();
+  await expect(page.getByLabel("Sound effects")).toBeChecked();
+  await expect(page.locator("#sound-volume")).toHaveValue("80");
 });
