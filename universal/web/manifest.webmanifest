@@ -1,0 +1,11 @@
+{
+  "name": "Audio City Life",
+  "short_name": "Audio City Life",
+  "description": "A free, accessible world to explore, build, work, and play.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101b2b",
+  "theme_color": "#15243a",
+  "orientation": "any"
+}
