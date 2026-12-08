@@ -44,6 +44,18 @@ const saveSettings = () => {
   persist();
 };
 applySettings();
+
+const updateJobUI = () => {
+  const status = saved.job ? saved.job.status : "not-started";
+  $("accept-job").hidden = status !== "not-started";
+  $("complete-job").hidden = status !== "accepted";
+  $("job-state").textContent = status === "completed"
+    ? "Delivery completed. You earned 25 game credits."
+    : status === "accepted"
+      ? "Delivery accepted. Visit Corner Market, then Community Plaza."
+      : "No job accepted yet.";
+  $("wallet-status").textContent = "Wallet: " + (saved.credits || 0) + " game credits.";
+};
 const enterGame = (profile, announce) => {
   $("player-summary").textContent = profile.name + " · " + profile.styleLabel + " · Home: " + profile.homeLabel;
   setup.hidden = true;
@@ -53,6 +65,7 @@ const enterGame = (profile, announce) => {
   $("location-status").textContent = announce
     ? "Welcome back, " + profile.name + ". Your last saved location is " + place + "."
     : "Welcome home, " + profile.name + ". You are starting at your " + profile.homeLabel.toLowerCase() + ". Choose a neighborhood location to visit.";
+  updateJobUI();
   $("game").scrollIntoView({block:"start"});
   $("neighborhood-heading").focus();
 };
@@ -87,6 +100,24 @@ $("enter-world").addEventListener("click", () => {
 });
 $("continue-saved").addEventListener("click", () => {
   if (saved.profile) enterGame(saved.profile, true);
+});
+
+$("accept-job").addEventListener("click", () => {
+  saved.job = { id: "neighborhood-parcel", status: "accepted" };
+  persist();
+  updateJobUI();
+  $("job-state").textContent = "Job accepted. Visit Corner Market to pick up the parcel, then Community Plaza.";
+});
+$("complete-job").addEventListener("click", () => {
+  if (!saved.job || saved.job.status !== "accepted") return;
+  if (saved.lastLocation !== "Community Plaza") {
+    $("job-state").textContent = "Visit Community Plaza before completing this delivery.";
+    return;
+  }
+  saved.job.status = "completed";
+  saved.credits = (saved.credits || 0) + 25;
+  persist();
+  updateJobUI();
 });
 document.querySelectorAll("[data-location]").forEach((button) => {
   button.addEventListener("click", () => {
