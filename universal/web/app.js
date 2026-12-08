@@ -102,7 +102,7 @@ const updateHomeUI = () => {
     option.disabled = items.some((owned) => owned.id === option.value);
     option.textContent = item.name + " — " + item.cost + " credits" + (option.disabled ? " (already owned)" : "");
   });
-  $("buy-home-furniture").disabled = !select.value || items.some((owned) => owned.id === select.value);
+  $("buy-home-furniture").disabled = saved.lastLocation !== "your home" || !select.value || items.some((owned) => owned.id === select.value);
   $("home-items-status").textContent = items.length
     ? "Furniture in your home: " + items.map((item) => item.name + ". " + item.description).join(" ")
     : "Your home is ready for its first furnishing. No furniture purchased yet.";
@@ -157,6 +157,7 @@ $("continue-saved").addEventListener("click", () => {
   if (saved.profile) enterGame(saved.profile, true);
 });
 
+$("home-furniture").addEventListener("change", updateHomeUI);
 $("buy-home-furniture").addEventListener("click", () => {
   if (saved.lastLocation !== "your home") {
     $("home-purchase-status").textContent = "Return home before buying or placing furniture.";
@@ -233,6 +234,7 @@ document.querySelectorAll("[data-location]").forEach((button) => {
     $("location-status").textContent = "You are visiting " + place + ". " + button.parentElement.querySelector("p").textContent + " Your last location is saved on this device.";
     playSound("footstepsConcrete");
     updateJobUI();
+    updateHomeUI();
   });
 });
 $("return-home").addEventListener("click", () => {
@@ -240,6 +242,7 @@ $("return-home").addEventListener("click", () => {
   persist();
   $("location-status").textContent = "You returned home. Your last location is saved on this device.";
   updateJobUI();
+  updateHomeUI();
 });
 $("large-text").addEventListener("change", () => {
   root.classList.toggle("large-text", $("large-text").checked);
