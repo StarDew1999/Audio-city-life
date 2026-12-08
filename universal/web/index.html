@@ -79,6 +79,23 @@
 <p id="location-status" class="status" role="status" aria-live="polite">You are at your home. Choose a place to visit.</p>
 <button id="return-home" type="button">Return to my home</button>
 </div>
+<div class="panel" aria-labelledby="home-heading">
+<h2 id="home-heading">Your home</h2>
+<p>Choose furnishings for your home. Each item has a written description, and purchases are saved on this device. Return home before buying or placing furniture.</p>
+<div class="field">
+<label for="home-furniture">Choose a furnishing</label>
+<select id="home-furniture">
+<option value="">Choose an item</option>
+<option value="lamp">Warm bedside lamp — 10 credits</option>
+<option value="chair">Comfortable reading chair — 15 credits</option>
+<option value="plant">Leafy houseplant — 10 credits</option>
+<option value="table">Wooden side table — 20 credits</option>
+</select>
+</div>
+<button id="buy-home-furniture" type="button" disabled>Buy and place furnishing</button>
+<p id="home-purchase-status" class="status" role="status" aria-live="polite">Home furnishing is available while you are at home. Each item is a one-time purchase.</p>
+<p id="home-items-status" class="status" role="status" aria-live="polite">Your home is ready for its first furnishing. No furniture purchased yet.</p>
+</div>
 <div class="panel" aria-labelledby="work-heading">
 <h2 id="work-heading">Work board</h2>
 <p>This first practice job is a local delivery. It works offline on this device; it is not connected to real stores or other players.</p>
