@@ -53,8 +53,10 @@ const updateJobUI = () => {
   $("job-state").textContent = status === "completed"
     ? "Delivery completed. You earned 25 game credits."
     : status === "accepted"
-      ? "Delivery accepted. Visit Corner Market, then Community Plaza."
-      : "No job accepted yet.";
+      ? "Delivery accepted. Visit Corner Market to pick up the parcel."
+      : status === "picked-up"
+        ? "Parcel picked up. Visit Community Plaza to deliver it."
+        : "No job accepted yet.";
   $("wallet-status").textContent = "Wallet: " + (saved.credits || 0) + " game credits.";
 };
 const enterGame = (profile, announce) => {
@@ -90,7 +92,8 @@ $("enter-world").addEventListener("click", () => {
     style: $("character-style").value,
     home: $("starter-home").value,
     styleLabel: styleOption.textContent,
-    homeLabel: homeOption.textContent
+    homeLabel: homeOption.textContent,
+    accessNeeds: Array.from(document.querySelectorAll('input[name="character-access"]:checked')).map((item) => item.value)
   };
   saved.profile = profile;
   saved.lastLocation = "your home";
@@ -110,8 +113,15 @@ $("accept-job").addEventListener("click", () => {
   updateJobUI();
   $("job-state").textContent = "Job accepted. Visit Corner Market to pick up the parcel, then Community Plaza.";
 });
+$("pickup-job").addEventListener("click", () => {
+  if (!saved.job || saved.job.status !== "accepted" || saved.lastLocation !== "Corner Market") return;
+  saved.job.status = "picked-up";
+  persist();
+  updateJobUI();
+  $("job-state").textContent = "Parcel picked up at Corner Market. Now visit Community Plaza to deliver it.";
+});
 $("complete-job").addEventListener("click", () => {
-  if (!saved.job || saved.job.status !== "accepted") return;
+  if (!saved.job || saved.job.status !== "picked-up") return;
   if (saved.lastLocation !== "Community Plaza") {
     $("job-state").textContent = "Visit Community Plaza before completing this delivery.";
     return;
@@ -127,6 +137,7 @@ document.querySelectorAll("[data-location]").forEach((button) => {
     saved.lastLocation = place;
     persist();
     $("location-status").textContent = "You are visiting " + place + ". " + button.parentElement.querySelector("p").textContent + " Your last location is saved on this device.";
+    updateJobUI();
   });
 });
 $("return-home").addEventListener("click", () => {
