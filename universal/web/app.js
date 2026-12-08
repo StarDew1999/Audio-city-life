@@ -87,6 +87,27 @@ const updateJobUI = () => {
       : "No restocking shift accepted yet.";
   $("wallet-status").textContent = "Wallet: " + (saved.credits || 0) + " game credits.";
 };
+const updateHomeUI = () => {
+  const items = Array.isArray(saved.homeItems) ? saved.homeItems : [];
+  const catalog = [
+    { id: "lamp", name: "Warm bedside lamp", cost: 10, description: "A small lamp with a warm, soft glow beside the bed." },
+    { id: "chair", name: "Comfortable reading chair", cost: 15, description: "A cushioned chair with armrests for relaxing or reading." },
+    { id: "plant", name: "Leafy houseplant", cost: 10, description: "A leafy green plant in a ceramic pot." },
+    { id: "table", name: "Wooden side table", cost: 20, description: "A sturdy wooden table for keeping everyday items nearby." }
+  ];
+  const select = $("home-furniture");
+  Array.from(select.options).forEach((option) => {
+    if (!option.value) return;
+    const item = catalog.find((entry) => entry.id === option.value);
+    option.disabled = items.some((owned) => owned.id === option.value);
+    option.textContent = item.name + " — " + item.cost + " credits" + (option.disabled ? " (already owned)" : "");
+  });
+  $("buy-home-furniture").disabled = !select.value || items.some((owned) => owned.id === select.value);
+  $("home-items-status").textContent = items.length
+    ? "Furniture in your home: " + items.map((item) => item.name + ". " + item.description).join(" ")
+    : "Your home is ready for its first furnishing. No furniture purchased yet.";
+  $("home-purchase-status").textContent = "Home furnishing is available while you are at home. Each item is a one-time purchase.";
+};
 const enterGame = (profile, announce) => {
   const accessSummary = profile.accessNeeds && profile.accessNeeds.length ? " · Access needs: " + profile.accessNeeds.join(", ") : "";
   $("player-summary").textContent = profile.name + " · " + profile.styleLabel + " · Home: " + profile.homeLabel + accessSummary;
@@ -98,6 +119,7 @@ const enterGame = (profile, announce) => {
     ? "Welcome back, " + profile.name + ". Your last saved location is " + place + "."
     : "Welcome home, " + profile.name + ". You are starting at your " + profile.homeLabel.toLowerCase() + ". Choose a neighborhood location to visit.";
   updateJobUI();
+  updateHomeUI();
   $("game").scrollIntoView({block:"start"});
   $("neighborhood-heading").focus();
 };
@@ -135,6 +157,36 @@ $("continue-saved").addEventListener("click", () => {
   if (saved.profile) enterGame(saved.profile, true);
 });
 
+$("buy-home-furniture").addEventListener("click", () => {
+  if (saved.lastLocation !== "your home") {
+    $("home-purchase-status").textContent = "Return home before buying or placing furniture.";
+    return;
+  }
+  const catalog = {
+    lamp: { name: "Warm bedside lamp", cost: 10, description: "A small lamp with a warm, soft glow beside the bed." },
+    chair: { name: "Comfortable reading chair", cost: 15, description: "A cushioned chair with armrests for relaxing or reading." },
+    plant: { name: "Leafy houseplant", cost: 10, description: "A leafy green plant in a ceramic pot." },
+    table: { name: "Wooden side table", cost: 20, description: "A sturdy wooden table for keeping everyday items nearby." }
+  };
+  const item = catalog[$("home-furniture").value];
+  if (!item) return;
+  const items = Array.isArray(saved.homeItems) ? saved.homeItems : [];
+  if (items.some((owned) => owned.id === $("home-furniture").value)) {
+    $("home-purchase-status").textContent = "You already own this furnishing.";
+    return;
+  }
+  if ((saved.credits || 0) < item.cost) {
+    $("home-purchase-status").textContent = item.name + " costs " + item.cost + " credits. Earn more credits from neighborhood jobs first.";
+    return;
+  }
+  saved.credits -= item.cost;
+  items.push({ id: $("home-furniture").value, name: item.name, description: item.description });
+  saved.homeItems = items;
+  persist();
+  updateHomeUI();
+  updateJobUI();
+  $("home-purchase-status").textContent = item.name + " purchased and placed in your home. " + item.description;
+});
 $("accept-job").addEventListener("click", () => {
   saved.job = { id: "neighborhood-parcel", status: "accepted" };
   persist();
