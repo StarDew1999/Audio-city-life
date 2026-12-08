@@ -1,11 +1,61 @@
 (() => {
 "use strict";
 const $ = (id) => document.getElementById(id);
+const STORAGE_KEY = "audio-city-life-browser-test-v1";
+const root = document.documentElement;
+const setup = $("character-setup"), game = $("game");
+let saved = {};
+try {
+  saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") || {};
+} catch (_) {
+  saved = {};
+}
+const persist = () => {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); return true; }
+  catch (_) { return false; }
+};
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
-const root = document.documentElement;
-const setup = $("character-setup"), game = $("game");
+if (saved.profile) {
+  $("player-name").value = saved.profile.name || "";
+  $("character-style").value = saved.profile.style || "adventurer";
+  $("starter-home").value = saved.profile.home || "cozy";
+  $("saved-profile-status").textContent = "A character is saved on this device. You can continue or create a different character.";
+  $("continue-saved").hidden = false;
+}
+const applySettings = () => {
+  const settings = saved.settings || {};
+  $("large-text").checked = Boolean(settings.largeText);
+  $("high-contrast").checked = Boolean(settings.highContrast);
+  $("reduce-motion").checked = settings.reduceMotion !== false;
+  $("sound-toggle").checked = Boolean(settings.sound);
+  root.classList.toggle("large-text", Boolean(settings.largeText));
+  root.classList.toggle("high-contrast", Boolean(settings.highContrast));
+  root.dataset.reduceMotion = String(settings.reduceMotion !== false);
+};
+const saveSettings = () => {
+  saved.settings = {
+    largeText: $("large-text").checked,
+    highContrast: $("high-contrast").checked,
+    reduceMotion: $("reduce-motion").checked,
+    sound: $("sound-toggle").checked
+  };
+  persist();
+};
+applySettings();
+const enterGame = (profile, announce) => {
+  $("player-summary").textContent = profile.name + " · " + profile.styleLabel + " · Home: " + profile.homeLabel;
+  setup.hidden = true;
+  $("welcome").hidden = true;
+  game.hidden = false;
+  const place = saved.lastLocation || "your home";
+  $("location-status").textContent = announce
+    ? "Welcome back, " + profile.name + ". Your last saved location is " + place + "."
+    : "Welcome home, " + profile.name + ". You are starting at your " + profile.homeLabel.toLowerCase() + ". Choose a neighborhood location to visit.";
+  $("game").scrollIntoView({block:"start"});
+  $("neighborhood-heading").focus();
+};
 $("begin").addEventListener("click", () => {
   $("welcome").hidden = true;
   setup.hidden = false;
@@ -18,38 +68,58 @@ $("enter-world").addEventListener("click", () => {
     $("player-name").focus();
     return;
   }
-  const style = $("character-style").selectedOptions[0].textContent;
-  const home = $("starter-home").selectedOptions[0].textContent;
-  $("player-summary").textContent = name + " · " + style + " · Home: " + home;
-  setup.hidden = true;
-  game.hidden = false;
-  $("location-status").textContent = "Welcome home, " + name + ". You are starting at your " + home.toLowerCase() + ". Choose a neighborhood location to visit.";
-  $("game").scrollIntoView({block:"start"});
-  $("neighborhood-heading").focus?.();
+  const styleOption = $("character-style").selectedOptions[0];
+  const homeOption = $("starter-home").selectedOptions[0];
+  const profile = {
+    name,
+    style: $("character-style").value,
+    home: $("starter-home").value,
+    styleLabel: styleOption.textContent,
+    homeLabel: homeOption.textContent
+  };
+  saved.profile = profile;
+  saved.lastLocation = "your home";
+  const stored = persist();
+  $("settings-status").textContent = stored
+    ? "Your character and settings are saved on this device."
+    : "Your character is active, but this browser could not save it for next time.";
+  enterGame(profile, false);
+});
+$("continue-saved").addEventListener("click", () => {
+  if (saved.profile) enterGame(saved.profile, true);
 });
 document.querySelectorAll("[data-location]").forEach((button) => {
   button.addEventListener("click", () => {
-    $("location-status").textContent = "You are visiting " + button.dataset.location + ". " + button.parentElement.querySelector("p").textContent;
+    const place = button.dataset.location;
+    saved.lastLocation = place;
+    persist();
+    $("location-status").textContent = "You are visiting " + place + ". " + button.parentElement.querySelector("p").textContent + " Your last location is saved on this device.";
   });
 });
 $("return-home").addEventListener("click", () => {
-  $("location-status").textContent = "You returned home. Your neighborhood is ready whenever you are.";
+  saved.lastLocation = "your home";
+  persist();
+  $("location-status").textContent = "You returned home. Your last location is saved on this device.";
 });
-$("large-text").addEventListener("change", (event) => {
-  root.classList.toggle("large-text", event.target.checked);
-  $("settings-status").textContent = event.target.checked ? "Larger text enabled." : "Standard text size enabled.";
+$("large-text").addEventListener("change", () => {
+  root.classList.toggle("large-text", $("large-text").checked);
+  saveSettings();
+  $("settings-status").textContent = $("large-text").checked ? "Larger text enabled and saved." : "Standard text size enabled and saved.";
 });
-$("high-contrast").addEventListener("change", (event) => {
-  root.classList.toggle("high-contrast", event.target.checked);
-  $("settings-status").textContent = event.target.checked ? "High contrast enabled." : "Standard contrast enabled.";
+$("high-contrast").addEventListener("change", () => {
+  root.classList.toggle("high-contrast", $("high-contrast").checked);
+  saveSettings();
+  $("settings-status").textContent = $("high-contrast").checked ? "High contrast enabled and saved." : "Standard contrast enabled and saved.";
 });
-$("reduce-motion").addEventListener("change", (event) => {
-  root.dataset.reduceMotion = String(event.target.checked);
-  $("settings-status").textContent = event.target.checked ? "Reduced motion preference enabled." : "Reduced motion preference disabled.";
+$("reduce-motion").addEventListener("change", () => {
+  root.dataset.reduceMotion = String($("reduce-motion").checked);
+  saveSettings();
+  $("settings-status").textContent = $("reduce-motion").checked ? "Reduced motion preference enabled and saved." : "Reduced motion preference disabled and saved.";
 });
-$("sound-toggle").addEventListener("change", (event) => {
-  $("settings-status").textContent = event.target.checked
-    ? "Sound preference enabled. Licensed game audio will be added in a later build."
-    : "Game sounds are muted.";
+$("sound-toggle").addEventListener("change", () => {
+  saveSettings();
+  $("settings-status").textContent = $("sound-toggle").checked
+    ? "Sound preference enabled and saved. Licensed game audio will be added in a later build."
+    : "Game sounds are muted and this preference is saved.";
 });
 })();
