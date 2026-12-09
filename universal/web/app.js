@@ -17,6 +17,22 @@ const persist = () => {
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
+const focusNotificationDestination = () => {
+  const rawTarget = window.location.hash;
+  if (!rawTarget || !/^#[a-z0-9-]+$/i.test(rawTarget)) return;
+  const destination = document.querySelector(rawTarget);
+  if (!destination) return;
+  if (!destination.hasAttribute("tabindex") && !/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(destination.tagName)) {
+    destination.setAttribute("tabindex", "-1");
+  }
+  destination.focus({ preventScroll: false });
+  const heading = destination.closest("section")?.querySelector("h1,h2,h3");
+  if (heading && heading !== destination) {
+    $("notification-summary").textContent = "Opened the part of Audio City Life that needs your attention: " + heading.textContent + ".";
+  }
+};
+window.addEventListener("hashchange", focusNotificationDestination);
+if (window.location.hash) window.addEventListener("DOMContentLoaded", focusNotificationDestination, { once: true });
 if (saved.profile) {
   $("player-name").value = saved.profile.name || "";
   $("character-style").value = saved.profile.style || "adventurer";
