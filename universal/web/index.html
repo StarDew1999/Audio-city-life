@@ -90,6 +90,19 @@
 <p id="location-status" class="status" role="status" aria-live="polite">You are at your home. Choose a place to visit.</p>
 <button id="return-home" type="button">Return to my home</button>
 </div>
+<section class="panel" id="pet-center" aria-labelledby="pet-center-heading">
+<h2 id="pet-center-heading">Animal Welcome Center and pet care</h2>
+<p>Adopt one original companion at the Animal Welcome Center. Adoption and basic care are free in this browser test. Your companion and care progress are saved on this device.</p>
+<div class="field"><label for="pet-choice">Choose a companion</label><select id="pet-choice"><option value="dog">Friendly dog</option><option value="cat">Curious cat</option><option value="rabbit">Gentle rabbit</option></select></div>
+<div class="field"><label for="pet-name">Give your companion a name (optional)</label><input id="pet-name" maxlength="24" placeholder="Enter a pet name"></div>
+<button id="adopt-pet" type="button" disabled>Adopt companion at Animal Welcome Center</button>
+<p id="pet-adoption-status" class="status" role="status" aria-live="polite">Visit the Animal Welcome Center to meet your companion.</p>
+<div class="field"><label for="pet-select">Choose your companion</label><select id="pet-select" disabled><option value="">No companion adopted yet</option></select></div>
+<p id="pet-needs-status" class="status" role="status" aria-live="polite">Your companion's care information will appear here after adoption.</p>
+<div class="button-row"><button id="feed-pet" type="button" disabled>Give food</button><button id="water-pet" type="button" disabled>Give fresh water</button><button id="play-pet" type="button" disabled>Play together</button></div>
+<p id="pet-care-status" class="status" role="status" aria-live="polite">Pet care actions will be available after adoption.</p>
+<ul id="pet-list" aria-label="Your adopted companions"><li>No companions adopted yet.</li></ul>
+</section>
 <section class="panel" id="travel-directory" aria-labelledby="travel-heading">
 <h2 id="travel-heading">Real-world travel directory</h2>
 <p>This first directory uses real country, state, and city names. Choosing a destination records your interest; it does not yet transport your character, calculate roads, or book travel. More places will be added in tested stages.</p>
