@@ -716,6 +716,100 @@ const careForPet=(kind)=>{
 $("feed-pet").addEventListener("click",()=>careForPet("food"));
 $("water-pet").addEventListener("click",()=>careForPet("water"));
 $("play-pet").addEventListener("click",()=>careForPet("play"));
+
+const mallStoreCatalog = {
+ fashion:"Northline Outfitters",home:"BrightNest Home",electronics:"Pixel Harbor",cafe:"Copper Kettle Café",
+ books:"PageTurn Books",sports:"Trailmark Sports",beauty:"Petal & Pine",toys:"PlayForge",food:"FreshWay Market",pets:"Paws & Whiskers"
+};
+const mallRecord = () => saved.playerMall && typeof saved.playerMall === "object" ? saved.playerMall : null;
+const renderPlayerMall = () => {
+ const mall=mallRecord();
+ $("player-mall-management").hidden=!mall;
+ if(!mall)return;
+ $("player-mall-title").textContent=mall.name+" — "+mall.city;
+ $("player-mall-status").textContent="Your mall, "+mall.name+", is built in "+mall.city+". It has "+mall.stores.length+" store(s).";
+ const list=$("player-mall-stores");list.replaceChildren();
+ if(!mall.stores.length){const li=document.createElement("li");li.textContent="No stores added yet.";list.append(li);}
+ mall.stores.forEach((store,index)=>{const li=document.createElement("li");li.textContent="Floor "+store.floor+": "+store.name+" ("+store.category+").";list.append(li);});
+ $("mall-floor").value=String(mall.floor||1);
+ $("mall-destination-floor").value=String(mall.floor||1);
+ $("mall-floor-status").textContent="You are on floor "+(mall.floor||1)+" of "+mall.name+". Choose an elevator, escalator, or stairs to change floors.";
+};
+$("build-player-mall").addEventListener("click",()=>{
+ const city=$("player-mall-city").value.trim();
+ const name=$("player-mall-name").value.trim().replace(/[<>]/g,"").slice(0,40);
+ if(!city||!name){$("player-mall-status").textContent="Choose a city and enter a name before building your mall.";return;}
+ if(mallRecord()){ $("player-mall-status").textContent="This browser prototype supports one player-owned mall. Your existing mall is saved; you can rename it by rebuilding only after a future update.";return;}
+ saved.playerMall={name,city,stores:[],floor:1,visited:false};
+ persist();renderPlayerMall();
+});
+$("add-mall-store").addEventListener("click",()=>{
+ const mall=mallRecord();if(!mall)return;
+ const type=$("mall-store-type").value;
+ if(mall.stores.some(store=>store.type===type)){ $("player-mall-status").textContent="Your mall already has "+mallStoreCatalog[type]+".";return;}
+ mall.stores.push({type,name:mallStoreCatalog[type],category:$("mall-store-type").selectedOptions[0].textContent.split(" — ")[0],floor:mall.floor||1});
+ persist();renderPlayerMall();
+ $("player-mall-status").textContent=mallStoreCatalog[type]+" has opened on floor "+mall.floor+".";
+});
+const visitMall=(name,city)=>{
+ saved.lastLocation=name;persist();
+ $("location-status").textContent="You are visiting "+name+" in "+city+". Explore stores and use the elevator, escalator, or stairs to travel between floors.";
+ playBuildingSound("door");
+ updateJobUI();updateHomeUI();updateMarketUI();renderPets();
+};
+document.querySelectorAll("[data-mall-visit]").forEach(button=>button.addEventListener("click",()=>{
+ const descriptions={
+ "Queen City Commons":"Charlotte, North Carolina, United States",
+ "Triangle Galleria":"Raleigh, North Carolina, United States",
+ "Harborlight Centre":"Charleston, South Carolina, United States",
+ "Niagara Market Hall":"Niagara Falls, Ontario, Canada",
+ "Lakefront Centre":"Toronto, Ontario, Canada"
+ };
+ visitMall(button.dataset.mallVisit,descriptions[button.dataset.mallVisit]);
+}));
+$("visit-player-mall").addEventListener("click",()=>{
+ const mall=mallRecord();if(!mall)return;
+ mall.visited=true;visitMall(mall.name,mall.city);renderPlayerMall();
+});
+const buildingAudio=(kind)=>{
+ if(!$("sound-toggle").checked||!$("sound-volume").valueAsNumber){
+  $("mall-sound-status").textContent="Building sounds are muted or volume is zero. Turn on Sound effects and raise the volume to hear them.";
+  return false;
+ }
+ const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+ if(!AudioContextClass){$("mall-sound-status").textContent="Sound playback is not supported in this browser. Written travel instructions remain available.";return false;}
+ try{
+  const context=new AudioContextClass(),now=context.currentTime,gain=context.createGain(),osc=context.createOscillator();
+  const volume=$("sound-volume").valueAsNumber/100;
+  gain.gain.setValueAtTime(0.0001,now);gain.gain.exponentialRampToValueAtTime(0.035*volume,now+0.035);gain.gain.exponentialRampToValueAtTime(0.0001,now+0.7);
+  osc.connect(gain);gain.connect(context.destination);
+  if(kind==="elevator"){osc.type="sine";osc.frequency.setValueAtTime(440,now);osc.frequency.setValueAtTime(660,now+0.12);osc.frequency.setValueAtTime(523,now+0.28);}
+  else if(kind==="escalator"){osc.type="triangle";osc.frequency.setValueAtTime(95,now);osc.frequency.linearRampToValueAtTime(145,now+0.45);}
+  else if(kind==="stairs"){osc.type="triangle";osc.frequency.setValueAtTime(170,now);osc.frequency.setValueAtTime(125,now+0.13);osc.frequency.setValueAtTime(170,now+0.27);}
+  else if(kind==="door"){osc.type="sine";osc.frequency.setValueAtTime(520,now);osc.frequency.setValueAtTime(740,now+0.16);}
+  osc.start(now);osc.stop(now+0.72);osc.addEventListener("ended",()=>context.close(),{once:true});
+  $("mall-sound-status").textContent="Playing an original synthesized "+kind+" sound effect. This is a prototype tone, not a field recording.";
+  return true;
+ }catch(_){$("mall-sound-status").textContent="The sound effect could not play. Written instructions remain available.";return false;}
+};
+const playBuildingSound=(kind)=>{buildingAudio(kind);};
+$("mall-preview-building-sound").addEventListener("click",()=>{
+ ["elevator","escalator","stairs","door"].forEach((kind,index)=>setTimeout(()=>buildingAudio(kind),index*850));
+ $("mall-sound-status").textContent="Previewing elevator, escalator, stairs, and entrance chime sounds when sound is enabled.";
+});
+$("mall-travel-floor").addEventListener("click",()=>{
+ const mall=mallRecord();if(!mall){$("mall-floor-status").textContent="Build or visit a mall first.";return;}
+ const from=Number(mall.floor||1),to=Number($("mall-destination-floor").value),method=$("mall-vertical-route").value;
+ if(from===to){$("mall-floor-status").textContent="You are already on floor "+to+".";return;}
+ if(method!=="elevator"&&Math.abs(to-from)!==1){$("mall-floor-status").textContent=(method==="stairs"?"Stairs":"Escalator")+" travel one floor at a time. Choose floor "+(from+(to>from?1:-1))+" first.";return;}
+ mall.floor=method==="elevator"?to:from+(to>from?1:-1);
+ persist();$("mall-floor").value=String(mall.floor);
+ const methodName=method==="elevator"?"elevator":method==="escalator"?"escalator":"stairs";
+ $("mall-floor-status").textContent="You traveled from floor "+from+" to floor "+mall.floor+" using the "+methodName+". "+(method==="elevator"?"The elevator doors open.":method==="escalator"?"Step off the escalator carefully.":"You reached the next stair landing.")+" You are now on floor "+mall.floor+".";
+ buildingAudio(method);
+});
+if(mallRecord())renderPlayerMall();
+
 renderPets();
 
 document.querySelectorAll("[data-location]").forEach((button) => {
