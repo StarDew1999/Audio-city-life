@@ -199,3 +199,14 @@ test("game-wide notification center announces events and saves chosen alert pref
   await page.getByRole("button", { name: /Notifications bell\. 0 unread/ }).click();
   await expect(page.getByRole("list", { name: "Your notifications" })).toContainText("Shift accepted");
 });
+
+
+test("a player can shop at FreshWay Market, check out, and keep purchased products after reload",async({page})=>{
+await page.goto("/");await page.getByRole("button",{name:"Begin character setup"}).click();await page.getByLabel("Character name").fill("FreshWay Shopper");await page.getByRole("button",{name:"Enter my neighborhood"}).click();
+await page.getByRole("button",{name:"Accept market restocking shift"}).click();await page.getByRole("button",{name:"Visit Corner Market"}).click();await page.getByRole("button",{name:"Finish shelf-restocking shift"}).click();await expect(page.getByText("Wallet: 15 game credits.")).toBeVisible();
+await page.getByRole("button",{name:"Visit FreshWay Market"}).click();await expect(page.locator("#market-location-status")).toContainText("You are inside FreshWay Market");
+await page.getByRole("button",{name:"Add Orchard Fresh Apples to basket"}).click();await page.getByRole("button",{name:"Add Farmhouse Whole Milk to basket"}).click();await expect(page.locator("#market-cart-total")).toContainText("Basket total: 7 game credits");
+await page.getByRole("button",{name:"Pay and complete purchase"}).click();await expect(page.locator("#market-purchase-status")).toContainText("Purchase complete at FreshWay Market");await expect(page.locator("#market-purchase-status")).toContainText("Total paid: 7 game credits");
+await expect(page.getByText("Wallet: 8 game credits.")).toBeVisible();await expect(page.locator("#market-owned-list")).toContainText("Orchard Fresh Apples, quantity 1");await expect(page.locator("#market-owned-list")).toContainText("Farmhouse Whole Milk, quantity 1");
+await page.reload();await page.getByRole("button",{name:"Continue saved character"}).click();await expect(page.getByText("Wallet: 8 game credits.")).toBeVisible();await expect(page.locator("#market-owned-list")).toContainText("Orchard Fresh Apples, quantity 1");await expect(page.locator("#market-owned-list")).toContainText("Farmhouse Whole Milk, quantity 1");
+});
