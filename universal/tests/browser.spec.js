@@ -178,7 +178,7 @@ test("game-wide notification center announces events and saves chosen alert pref
   await page.getByLabel("Character name").fill("Notification Tester");
   await page.getByRole("button", { name: "Enter my neighborhood" }).click();
 
-  const bell = page.getByRole("button", { name: /Notifications, 0 unread/ });
+  const bell = page.getByRole("button", { name: /Notifications bell\. 0 unread/ });
   await expect(bell).toBeVisible();
   await page.getByLabel("Choose notification sound").selectOption("soft-chime");
   await page.getByLabel("Notification volume").fill("75");
@@ -186,16 +186,16 @@ test("game-wide notification center announces events and saves chosen alert pref
   await expect(page.locator("#notification-sound-status")).toContainText("Playing the selected notification tone");
 
   await page.getByRole("button", { name: "Accept market restocking shift" }).click();
-  await expect(page.getByRole("button", { name: /Notifications, 1 unread/ })).toBeVisible();
-  await page.getByRole("button", { name: /Notifications, 1 unread/ }).click();
+  await expect(page.getByRole("button", { name: /Notifications bell\. 1 unread/ })).toBeVisible();
+  await page.getByRole("button", { name: /Notifications bell\. 1 unread/ }).click();
   await expect(page.getByRole("list", { name: "Your notifications" })).toContainText("Shift accepted");
   await page.getByRole("button", { name: "Mark all as read" }).click();
-  await expect(page.getByRole("button", { name: /Notifications, 0 unread/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Notifications bell\. 0 unread/ })).toBeVisible();
 
   await page.reload();
   await page.getByRole("button", { name: "Continue saved character" }).click();
   await expect(page.getByLabel("Choose notification sound")).toHaveValue("soft-chime");
   await expect(page.getByLabel("Notification volume")).toHaveValue("75");
-  await page.getByRole("button", { name: /Notifications, 0 unread/ }).click();
+  await page.getByRole("button", { name: /Notifications bell\. 0 unread/ }).click();
   await expect(page.getByRole("list", { name: "Your notifications" })).toContainText("Shift accepted");
 });
