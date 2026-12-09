@@ -433,3 +433,41 @@ test("migrates an existing Audio City Life save into Globe & Homestead storage",
   const migrated = await page.evaluate(() => localStorage.getItem("globe-and-homestead-browser-test-v1"));
   expect(migrated).toContain("Legacy Player");
 });
+
+
+test("players can build a mall, add stores, and travel between floors by elevator, escalator, or stairs", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Begin character setup" }).click();
+  await page.getByLabel("Character name").fill("Mall Builder");
+  await page.getByRole("button", { name: "Enter my neighborhood" }).click();
+
+  await page.getByLabel("Choose your mall's city").selectOption({ label: "Charlotte, North Carolina, United States" });
+  await page.getByLabel("Name your mall").fill("Pinecrest Place");
+  await page.getByRole("button", { name: "Build my mall" }).click();
+  await expect(page.locator("#player-mall-title")).toContainText("Pinecrest Place");
+  await page.getByLabel("Choose a store to add").selectOption("electronics");
+  await page.getByRole("button", { name: "Add this store to my mall" }).click();
+  await expect(page.locator("#player-mall-stores")).toContainText("Pixel Harbor");
+
+  await page.getByLabel("Choose a floor to travel to").selectOption("3");
+  await page.getByLabel("Choose how to travel between floors").selectOption("stairs");
+  await page.getByRole("button", { name: "Travel to selected floor" }).click();
+  await expect(page.locator("#mall-floor-status")).toContainText("Stairs travel one floor at a time");
+  await page.getByLabel("Choose a floor to travel to").selectOption("2");
+  await page.getByRole("button", { name: "Travel to selected floor" }).click();
+  await expect(page.locator("#mall-floor-status")).toContainText("using the stairs");
+  await page.getByLabel("Choose a floor to travel to").selectOption("3");
+  await page.getByLabel("Choose how to travel between floors").selectOption("escalator");
+  await page.getByRole("button", { name: "Travel to selected floor" }).click();
+  await expect(page.locator("#mall-floor-status")).toContainText("using the escalator");
+  await page.getByLabel("Choose a floor to travel to").selectOption("1");
+  await page.getByLabel("Choose how to travel between floors").selectOption("elevator");
+  await page.getByRole("button", { name: "Travel to selected floor" }).click();
+  await expect(page.locator("#mall-floor-status")).toContainText("using the elevator");
+
+  await page.reload();
+  await page.getByRole("button", { name: "Continue saved character" }).click();
+  await expect(page.locator("#player-mall-title")).toContainText("Pinecrest Place");
+  await expect(page.locator("#player-mall-stores")).toContainText("Pixel Harbor");
+  await expect(page.locator("#mall-floor")).toHaveValue("1");
+});
