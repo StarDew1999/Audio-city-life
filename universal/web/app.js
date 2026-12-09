@@ -463,6 +463,21 @@ $("complete-job").addEventListener("click", () => {
   persist();
   updateJobUI();
 });
+const travelSelect = $("travel-destination");
+if (saved.travelDestination) {
+  travelSelect.value = saved.travelDestination;
+  $("travel-directory-status").textContent = "Saved destination: " + saved.travelDestination + ". Travel is not active yet.";
+}
+$("save-travel-destination").addEventListener("click", () => {
+  const destination = travelSelect.value;
+  if (!destination) {
+    $("travel-directory-status").textContent = "Choose a city before saving a destination.";
+    return;
+  }
+  saved.travelDestination = destination;
+  persist();
+  $("travel-directory-status").textContent = "Your destination is saved: " + destination + ". This is a directory selection only; playable travel and route guidance are still being built.";
+});
 document.querySelectorAll("[data-location]").forEach((button) => {
   button.addEventListener("click", () => {
     const place = button.dataset.location;
