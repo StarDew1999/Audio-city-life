@@ -1,0 +1,94 @@
+# Travel, Real-World Geography, and Brand Clearance
+
+Status: product requirements and release safeguards. This document does not mean travel or brand integrations are already implemented or legally cleared.
+
+## Product direction
+
+Audio City Life should grow into a connected, accessible world where players can travel between real-world-inspired locations across states and countries.
+
+### Travel systems (planned)
+
+1. **Local and regional travel:** walk, drive, and use fictional rideshare, taxi, bus, and rail services between neighborhoods and nearby cities.
+2. **Interstate travel:** connect cities across state borders; support road trips, intercity buses, and passenger rail where routes are designed.
+3. **International travel:** add airports, flights, border crossings, destination countries, and return journeys in later stages.
+4. **Travel activities:** discover destinations, plan trips, buy in-game tickets with earned game currency, check in, board, arrive, and travel with friends.
+5. **Player businesses:** eventually allow players to own or work for fictional airlines, bus operators, rail companies, hotels, travel agencies, and delivery services.
+
+Travel must be staged; do not represent a route, vehicle, border crossing, or destination as playable until it exists and has been tested.
+
+## Accessibility requirements
+
+- Every destination, route, terminal, gate, platform, ticket, and travel action must have a meaningful screen-reader name and description.
+- Provide linear, screen-reader-friendly travel flows as an alternative to map-only navigation.
+- Announce route changes, departures, delays, boarding, arrivals, and errors through accessible live regions without repeatedly interrupting the player.
+- Never make visual maps, color, sound, or spatial positioning the only way to find or complete a journey.
+- Support VoiceOver, TalkBack, keyboard navigation, scalable text, high contrast, reduced motion, and adjustable/mutable audio.
+- Let players travel with friends without making any step dependent on sight.
+
+## Real-world geography and data rights
+
+- Prefer factual names for countries, states, cities, and public roads, but separately review the data source and its license.
+- Do not copy map tiles, route geometry, business listings, photographs, descriptions, or database content from a provider unless the applicable terms expressly permit the intended use.
+- Before selecting a mapping/geocoding/routing provider, record its attribution, redistribution, caching, offline-use, commercial-use, and attribution requirements.
+- Keep a source-and-license register for every geographic dataset and asset.
+- Real-world accuracy is a design goal, not permission to reproduce a third party's proprietary map product.
+
+## Brand and location clearance policy
+
+### Default-safe production approach
+
+- Use original fictional names, logos, packaging, uniforms, signage, vehicle liveries, store layouts, advertisements, and business descriptions.
+- Fictional businesses may be inspired by broad business categories (grocery, clothing, coffee, electronics, delivery, rideshare), but must not imitate a particular company's distinctive branding, trade dress, slogans, app interface, or confusingly similar name.
+- Use real geographic names as factual location references only after checking data-source terms and any relevant local rights.
+- A real mall or venue may be represented by its real-world location with an original fictional venue name if the venue's name, logo, imagery, or distinctive design has not been cleared.
+- Do not imply sponsorship, endorsement, partnership, or affiliation with a real company or venue.
+
+### Required review before using a real brand
+
+For each proposed real-world retailer, restaurant, mall, transport operator, vehicle maker, or other brand:
+
+1. Record the exact proposed name, logo, visual assets, products, sounds, and in-game context.
+2. Search relevant trademark registers and assess similarity, goods/services, territories, and likelihood of confusion. A quick web search is not legal clearance.
+3. Identify copyright, design, trade dress, publicity, database, and other rights that may apply to the proposed assets or depiction.
+4. Check whether written permission or a license is required; obtain and archive signed permission and scope/territory/duration evidence before release when needed.
+5. Check whether the rights cover browser, iOS, Android, marketing screenshots, trailers, and future updates.
+6. Have qualified intellectual-property counsel review uncertain or high-visibility uses before release.
+
+A disclaimer does not cure unauthorized use. Do not ship an uncleared logo, brand identity, copied store design, product photography, or other protected asset.
+
+## Brand and asset register (required)
+
+Maintain a review record with these fields for each third-party item:
+- Item / proposed brand
+- Intended use and exact asset
+- Rights holder
+- Territory and platforms
+- Trademark search date and result
+- Copyright / design / trade-dress review
+- Permission or license reference and scope
+- Attribution wording, if required
+- Reviewer and review date
+- Status: fictional/original, factual reference reviewed, permission required, licensed, rejected, or pending
+
+Only items marked original, reviewed factual reference, or licensed may enter a release build. Pending or rejected items must be excluded or replaced with fictional alternatives.
+
+## App Store and release gates
+
+- Follow the current Apple App Review Guidelines, especially accurate metadata, original app identity, and intellectual-property rules.
+- Keep copies of permissions and licenses available for App Review if requested.
+- Do not use third-party company names in app title, icon, screenshots, keywords, or promotional metadata in a way that suggests affiliation or improperly borrows their brand.
+- Audit Android store requirements separately; Apple approval does not establish Google Play compliance.
+- Audit all fonts, icons, music, sound effects, photos, 3D models, maps, datasets, and other third-party assets, not just store names.
+- Do not promise App Store approval. Complete a legal and technical pre-submission review; the stores make the final decision.
+
+## Rollout order
+
+1. Create original fictional businesses and a small, accessible local travel loop.
+2. Add connected city-to-city routes and validate geography-data licensing.
+3. Add interstate journeys and accessible terminals.
+4. Add international destinations, border/airport flows, and travel with friends.
+5. Add real brands only after item-by-item clearance and documented permission where required.
+
+## Current implementation status
+
+This file records planned requirements and safeguards only. It does not add playable travel, real-world brand partnerships, legal clearance, or store approval.
