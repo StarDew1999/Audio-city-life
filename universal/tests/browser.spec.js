@@ -226,7 +226,7 @@ test("real-world travel directory saves a destination accessibly", async ({ page
   await page.reload();
   await page.getByRole("button", { name: "Continue saved character" }).click();
   await expect(page.getByLabel("Choose a city to explore")).toHaveValue("Raleigh, North Carolina, United States");
-  await expect(page.locator("#travel-directory-status")).toContainText("Travel is not active yet");
+  await expect(page.locator("#travel-directory-status")).toContainText("interactive driving simulator");
 });
 
 
