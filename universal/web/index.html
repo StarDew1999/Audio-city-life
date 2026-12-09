@@ -84,10 +84,24 @@
 <div class="location-list">
 <article class="location"><h3>Community Plaza</h3><p>A paved public square with benches, flower planters, and a notice board where neighbors can meet.</p><button type="button" data-location="Community Plaza">Visit Community Plaza</button></article>
 <article class="location"><h3>Corner Market</h3><p>A small neighborhood shop with shelves of groceries, a checkout counter, and a delivery notice window.</p><button type="button" data-location="Corner Market">Visit Corner Market</button></article>
+<article class="location"><h3>FreshWay Market</h3><p>A neighborhood grocery store with fresh produce, pantry staples, drinks, household basics, and original in-game product brands.</p><button type="button" data-location="FreshWay Market">Visit FreshWay Market</button></article>
 <article class="location"><h3>Animal Welcome Center</h3><p>A calm animal care building with a reception desk, a fenced garden, and space for future pet adoption activities.</p><button type="button" data-location="Animal Welcome Center">Visit Animal Welcome Center</button></article>
 </div>
 <p id="location-status" class="status" role="status" aria-live="polite">You are at your home. Choose a place to visit.</p>
 <button id="return-home" type="button">Return to my home</button>
+</div>
+<div class="panel" id="market-panel" aria-labelledby="market-heading">
+<h2 id="market-heading">FreshWay Market shopping</h2>
+<p>Browse original Audio City Life products. Add items to your basket, review the total, and check out using earned game credits. Shopping is available while visiting FreshWay Market.</p>
+<p id="market-location-status" class="status" role="status" aria-live="polite">Visit FreshWay Market to start shopping.</p>
+<h3>Store shelves</h3><ul id="market-product-list" class="product-list" aria-label="FreshWay Market products"></ul>
+<h3>Your shopping basket</h3><ul id="market-cart-list" class="product-list" aria-label="Items in your shopping basket"></ul>
+<p id="market-cart-total" class="status" role="status" aria-live="polite">Basket is empty. Total: 0 game credits.</p>
+<button id="market-checkout" type="button" disabled>Pay and complete purchase</button>
+<button id="market-clear-cart" type="button" disabled>Clear shopping basket</button>
+<p id="market-purchase-status" class="status" role="status" aria-live="polite">Your purchase receipt will appear here.</p>
+<h3>Your shopping bag</h3><ul id="market-owned-list" class="product-list" aria-label="Products you have purchased"></ul>
+<p id="market-owned-status" class="status" role="status" aria-live="polite">You have not purchased any FreshWay Market products yet.</p>
 </div>
 <div class="panel" aria-labelledby="home-heading">
 <h2 id="home-heading">Your home</h2>
