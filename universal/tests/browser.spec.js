@@ -343,7 +343,7 @@ test("vehicle sound preview respects the player's sound-off setting", async ({ p
   await page.getByRole("button", { name: "Enter my neighborhood" }).click();
   await page.getByRole("button", { name: "Preview vehicle sound" }).click();
   await expect(page.locator("#driving-sound-status")).toContainText("muted or volume is zero");
-  await page.getByLabel("Sound effects").check();
+  await page.locator("#sound-toggle").check();
   await page.getByRole("button", { name: "Preview vehicle sound" }).click();
   await expect(page.locator("#driving-sound-status")).not.toHaveText("Vehicle sound preview is optional and never replaces written navigation.");
 });
