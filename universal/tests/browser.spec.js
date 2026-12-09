@@ -397,13 +397,14 @@ test("players can adopt a companion and care for the pet with progress saved on 
   await page.getByRole("button", { name: "Adopt companion at Animal Welcome Center" }).click();
   await expect(page.locator("#pet-adoption-status")).toContainText("You adopted Clover the rabbit");
   await expect(page.locator("#pet-needs-status")).toContainText("Food: 100 percent");
+  await expect(page.getByRole("button", { name: "Give food" })).toBeDisabled();
+  await page.getByRole("button", { name: "Return to my home" }).click();
   await page.getByRole("button", { name: "Give food" }).click();
   await expect(page.locator("#pet-care-status")).toContainText("Food level: 100 percent");
   await page.getByRole("button", { name: "Give fresh water" }).click();
   await expect(page.locator("#pet-care-status")).toContainText("Water level: 100 percent");
   await page.getByRole("button", { name: "Play together" }).click();
   await expect(page.locator("#pet-care-status")).toContainText("Happiness: 100 percent");
-  await page.getByRole("button", { name: "Return to my home" }).click();
   await expect(page.locator("#pet-list")).toContainText("Clover the rabbit");
   await page.reload();
   await page.getByRole("button", { name: "Continue saved character" }).click();
