@@ -555,11 +555,39 @@ const renderDriving=()=>{
   $("take-side-street").disabled=trip.complete||Boolean(trip.detour);
   $("miss-driving-turn").disabled=trip.complete||trip.detour==="Recalculating after a missed turn";
 };
+const navigationSpeechStatus = $("navigation-speech-status");
+const speakNavigationInstruction = () => {
+  const instruction = $("driving-instruction").textContent.trim();
+  if (!instruction || !currentTrip()) {
+    navigationSpeechStatus.textContent = "Start an interactive trip to hear a navigation instruction.";
+    return;
+  }
+  if (!("speechSynthesis" in window) || typeof window.SpeechSynthesisUtterance !== "function") {
+    navigationSpeechStatus.textContent = "Spoken navigation is not supported in this browser. Written instructions and screen-reader announcements remain available.";
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(instruction);
+  utterance.onstart = () => { navigationSpeechStatus.textContent = "Speaking the current navigation instruction."; };
+  utterance.onend = () => { navigationSpeechStatus.textContent = "Spoken instruction finished."; };
+  utterance.onerror = () => { navigationSpeechStatus.textContent = "The spoken instruction could not be played. Written navigation remains available."; };
+  navigationSpeechStatus.textContent = "Preparing spoken navigation.";
+  window.speechSynthesis.speak(utterance);
+};
+$("speak-navigation-instruction").addEventListener("click", speakNavigationInstruction);
+$("stop-navigation-speech").addEventListener("click", () => {
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  navigationSpeechStatus.textContent = "Spoken navigation stopped. Written instructions remain available.";
+});
+const refreshNavigationSpeechControl = () => {
+  $("speak-navigation-instruction").disabled = !currentTrip();
+};
 $("travel-mode").addEventListener("change",renderDriving);
 $("start-driving").addEventListener("click",()=>{
   const destination="Toronto, Ontario, Canada";
   saved.drivingTrip={destination,step:0,complete:false,detour:"",vehicle:vehicleSelect.value};
   persist();renderDriving();
+  refreshNavigationSpeechControl();
   $("driving-instruction").textContent="Trip started. "+drivingRoute[0].instruction;
 });
 $("advance-driving").addEventListener("click",()=>{
@@ -588,6 +616,7 @@ $("miss-driving-turn").addEventListener("click",()=>{
   $("driving-instruction").textContent="You missed the turn. The in-game navigator is recalculating a simplified route. Choose Continue along route to rejoin the next verified route segment.";
 });
 if(currentTrip())renderDriving();
+refreshNavigationSpeechControl();
 
 const airports={
  CLT:"Charlotte Douglas International Airport",
