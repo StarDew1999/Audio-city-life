@@ -1,0 +1,26 @@
+name: Browser release checks
+
+on:
+  push:
+    branches: [universal-rebuild]
+  pull_request:
+    branches: [universal-rebuild]
+  workflow_dispatch:
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: universal
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: universal/package-lock.json
+      - run: npm ci
+      - run: npm run test:browser
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
