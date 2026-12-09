@@ -815,9 +815,10 @@ $("mall-preview-building-sound").addEventListener("click",()=>{
    gain.gain.setValueAtTime(0.0001,start);gain.gain.exponentialRampToValueAtTime(0.035*volume,start+0.04);gain.gain.exponentialRampToValueAtTime(0.0001,start+0.68);
    osc.connect(gain);gain.connect(context.destination);osc.start(start);osc.stop(start+0.7);
   }
-  const end=base+3.5;
-  const finish=()=>{$("mall-sound-status").textContent="Building sound preview complete: elevator, escalator, stairs, and entrance chime.";context.close();};
-  const timer=context.createOscillator();timer.connect(context.destination);timer.start(end);timer.stop(end+0.01);timer.addEventListener("ended",finish,{once:true});
+  setTimeout(()=>{
+   $("mall-sound-status").textContent="Building sound preview complete: elevator, escalator, stairs, and entrance chime.";
+   context.close();
+  },3600);
   $("mall-sound-status").textContent="Playing the building sound preview: elevator, escalator, stairs, and entrance chime.";
  }catch(_){$("mall-sound-status").textContent="The building sound preview could not play. Written instructions remain available.";}
 });
