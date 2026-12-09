@@ -110,3 +110,8 @@ The browser prototype now includes a GPS-style *simulated* driving flow for the 
 A short neighborhood walking route provides sidewalk, pedestrian-path, and marked-crossing instructions. Pedestrian gameplay is designed around safe pedestrian infrastructure rather than walking in active vehicle lanes.
 
 The airport directory currently names CLT, RDU, BUF, and YYZ as factual destinations. Airport check-in, flight schedules, gates, boarding, and air travel are not yet playable. A production navigation system still requires selection and licensing review of road-network, geocoding, routing, and map providers, plus route validation and device testing. Browser geolocation, if ever offered, must be opt-in, clearly explained, and never required for core gameplay.
+
+
+## Airport journey prototype
+
+The browser prototype now offers a saved, step-by-step airport practice journey between the listed real airports: terminal arrival, fictional airline check-in, security, gate wayfinding, boarding, a simulated flight segment, and arrival. The fictional carrier name is a placeholder original identity. The journey does not represent live airline schedules, real gate assignments, bookings, aircraft tracking, or real airport operating procedures. Real airport procedures and accessibility details must be researched and verified before representing them as authoritative. Real airline brands, schedules, logos, and booking integrations require separate rights and provider approval.
