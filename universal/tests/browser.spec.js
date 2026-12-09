@@ -334,3 +334,16 @@ test("airport journey simulator saves check-in, security, boarding, and arrival 
   await expect(page.locator("#airport-status")).toContainText("You have arrived");
   await expect(page.getByRole("button", { name: "Continue airport journey" })).toBeDisabled();
 });
+
+
+test("vehicle sound preview respects the player's sound-off setting", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Begin character setup" }).click();
+  await page.getByLabel("Character name").fill("Sound Preview Tester");
+  await page.getByRole("button", { name: "Enter my neighborhood" }).click();
+  await page.getByRole("button", { name: "Preview vehicle sound" }).click();
+  await expect(page.locator("#driving-sound-status")).toContainText("muted or volume is zero");
+  await page.getByLabel("Sound effects").check();
+  await page.getByRole("button", { name: "Preview vehicle sound" }).click();
+  await expect(page.locator("#driving-sound-status")).not.toHaveText("Vehicle sound preview is optional and never replaces written navigation.");
+});
