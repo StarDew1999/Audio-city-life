@@ -48,6 +48,15 @@
 </section>
 
 <section id="game" hidden>
+<div class="panel notification-center" aria-labelledby="notifications-heading">
+  <h2 id="notifications-heading">Game notifications</h2>
+  <button id="notification-bell" type="button" aria-expanded="false" aria-controls="notification-panel" aria-label="Notifications, 0 unread">Notifications bell. 0 unread</button>
+  <div id="notification-panel" hidden>
+    <p id="notification-summary" role="status" aria-live="polite">No new notifications.</p>
+    <button id="mark-notifications-read" type="button">Mark all as read</button>
+    <ol id="notification-list" aria-label="Your notifications"><li>No notifications yet.</li></ol>
+  </div>
+</div>
 <div class="panel" aria-labelledby="player-heading">
 <h2 id="player-heading">Your character</h2>
 <p id="player-summary"></p>
@@ -141,6 +150,14 @@
 <div class="field"><label for="sound-volume">Sound effects volume</label><input id="sound-volume" type="range" min="0" max="100" step="5" value="60"><output id="sound-volume-value" for="sound-volume">60 percent</output></div>
 <button id="test-sound" type="button">Test footsteps sound</button>
 <p id="sound-description" class="image-description">Sound description: footsteps on a hard concrete path. Sound effects can always be turned off.</p>
+<fieldset class="access-field">
+<legend>Notification preferences</legend>
+<div class="setting"><label for="notification-sounds">Play notification sounds</label><input id="notification-sounds" type="checkbox" checked></div>
+<div class="field"><label for="notification-sound-style">Choose notification sound</label><select id="notification-sound-style"><option value="bell">Classic bell</option><option value="soft-chime">Soft chime</option><option value="double-tone">Double tone</option><option value="quiet">Quiet notification (no sound)</option></select></div>
+<div class="field"><label for="notification-volume">Notification volume</label><input id="notification-volume" type="range" min="0" max="100" step="5" value="60"><output id="notification-volume-value" for="notification-volume">60 percent</output></div>
+<button id="preview-notification-sound" type="button">Preview selected notification sound</button>
+<p id="notification-sound-status" class="status" role="status" aria-live="polite">Choose a sound and preview it here. Notifications are also shown in the notification center.</p>
+</fieldset>
 <p id="settings-status" class="status" role="status" aria-live="polite">Accessibility settings are ready.</p>
 </div>
 </section>
