@@ -71,6 +71,11 @@ const applySettings = () => {
   $("sound-toggle").checked = Boolean(settings.sound);
   $("sound-volume").value = Number.isFinite(settings.volume) ? settings.volume : 60;
   $("sound-volume-value").textContent = $("sound-volume").value + " percent";
+  const notificationSettings = saved.notificationSettings || {};
+  $("notification-sounds").checked = notificationSettings.enabled !== false;
+  $("notification-sound-style").value = notificationSettings.style || "bell";
+  $("notification-volume").value = Number.isFinite(notificationSettings.volume) ? notificationSettings.volume : 60;
+  $("notification-volume-value").textContent = $("notification-volume").value + " percent";
   root.classList.toggle("large-text", Boolean(settings.largeText));
   root.classList.toggle("high-contrast", Boolean(settings.highContrast));
   root.dataset.reduceMotion = String(settings.reduceMotion !== false);
@@ -86,6 +91,113 @@ const saveSettings = () => {
   persist();
 };
 applySettings();
+const notificationStore = () => {
+  if (!Array.isArray(saved.notifications)) saved.notifications = [];
+  return saved.notifications;
+};
+const refreshNotifications = () => {
+  const items = notificationStore();
+  const unread = items.filter((item) => !item.read).length;
+  $("notification-bell").textContent = "Notifications bell. " + unread + " unread";
+  $("notification-bell").setAttribute("aria-label", "Notifications, " + unread + " unread");
+  $("notification-summary").textContent = items.length
+    ? items.length + " notifications. " + unread + " unread."
+    : "No new notifications.";
+  const list = $("notification-list");
+  list.replaceChildren();
+  if (!items.length) {
+    const empty = document.createElement("li");
+    empty.textContent = "No notifications yet.";
+    list.append(empty);
+    return;
+  }
+  items.slice().reverse().forEach((item) => {
+    const li = document.createElement("li");
+    li.textContent = (item.read ? "Read: " : "Unread: ") + item.title + ". " + item.message;
+    list.append(li);
+  });
+};
+const saveNotificationSettings = () => {
+  saved.notificationSettings = {
+    enabled: $("notification-sounds").checked,
+    style: $("notification-sound-style").value,
+    volume: $("notification-volume").valueAsNumber
+  };
+  persist();
+};
+const playNotificationTone = () => {
+  const prefs = saved.notificationSettings || {};
+  if (prefs.enabled === false || prefs.style === "quiet" || !prefs.volume) return;
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) {
+    $("notification-sound-status").textContent = "This browser does not support notification sound preview.";
+    return;
+  }
+  try {
+    const context = new AudioContextClass();
+    const volume = (prefs.volume || 60) / 100 * 0.12;
+    const patterns = {
+      bell: [{ f: 880, t: 0, d: 0.42 }, { f: 1175, t: 0.08, d: 0.5 }],
+      "soft-chime": [{ f: 660, t: 0, d: 0.34 }, { f: 880, t: 0.16, d: 0.48 }],
+      "double-tone": [{ f: 740, t: 0, d: 0.16 }, { f: 990, t: 0.24, d: 0.2 }]
+    };
+    (patterns[prefs.style] || patterns.bell).forEach((tone) => {
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.value = tone.f;
+      gain.gain.setValueAtTime(0.0001, context.currentTime + tone.t);
+      gain.gain.exponentialRampToValueAtTime(volume, context.currentTime + tone.t + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + tone.t + tone.d);
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+      oscillator.start(context.currentTime + tone.t);
+      oscillator.stop(context.currentTime + tone.t + tone.d + 0.03);
+    });
+    window.setTimeout(() => context.close().catch(() => {}), 1100);
+  } catch (_) {
+    $("notification-sound-status").textContent = "The notification tone could not be played in this browser.";
+  }
+};
+const addNotification = (title, message) => {
+  const items = notificationStore();
+  items.push({ id: Date.now() + "-" + items.length, title, message, read: false, createdAt: new Date().toISOString() });
+  if (items.length > 100) items.splice(0, items.length - 100);
+  persist();
+  refreshNotifications();
+  $("notification-summary").textContent = "New notification: " + title + ". " + message;
+  playNotificationTone();
+};
+refreshNotifications();
+$("notification-bell").addEventListener("click", () => {
+  const panel = $("notification-panel");
+  const opening = panel.hidden;
+  panel.hidden = !opening;
+  $("notification-bell").setAttribute("aria-expanded", String(opening));
+  if (opening) $("notification-summary").textContent = notificationStore().length + " notifications. " + notificationStore().filter((item) => !item.read).length + " unread.";
+});
+$("mark-notifications-read").addEventListener("click", () => {
+  notificationStore().forEach((item) => { item.read = true; });
+  persist();
+  refreshNotifications();
+  $("notification-summary").textContent = "All notifications marked as read.";
+});
+$("notification-sounds").addEventListener("change", saveNotificationSettings);
+$("notification-sound-style").addEventListener("change", saveNotificationSettings);
+$("notification-volume").addEventListener("input", () => {
+  $("notification-volume-value").textContent = $("notification-volume").value + " percent";
+  saveNotificationSettings();
+});
+$("preview-notification-sound").addEventListener("click", () => {
+  saveNotificationSettings();
+  if (!$("notification-sounds").checked || $("notification-sound-style").value === "quiet" || !$("notification-volume").valueAsNumber) {
+    $("notification-sound-status").textContent = "Notification sounds are muted. Turn them on and raise the volume to preview.";
+    return;
+  }
+  $("notification-sound-status").textContent = "Playing the selected notification tone.";
+  playNotificationTone();
+});
+
 
 const updateJobUI = () => {
   const status = saved.job ? saved.job.status : "not-started";
@@ -243,6 +355,7 @@ $("buy-home-furniture").addEventListener("click", () => {
 });
 $("accept-job").addEventListener("click", () => {
   saved.job = { id: "neighborhood-parcel", status: "accepted" };
+  addNotification("Delivery accepted", "Visit Corner Market to pick up your parcel.");
   persist();
   updateJobUI();
   $("job-state").textContent = "Job accepted. Visit Corner Market to pick up the parcel, then Community Plaza.";
@@ -250,6 +363,7 @@ $("accept-job").addEventListener("click", () => {
 $("accept-stock-job").addEventListener("click", () => {
   if (saved.stockJob && saved.stockJob.status !== "not-started") return;
   saved.stockJob = { id: "market-restocking", status: "accepted" };
+  addNotification("Shift accepted", "Your market shelf-restocking shift is ready.");
   persist();
   updateJobUI();
   $("stock-job-state").textContent = "Restocking shift accepted. Visit Corner Market and complete the shelf-restocking task.";
@@ -257,6 +371,7 @@ $("accept-stock-job").addEventListener("click", () => {
 $("complete-stock-job").addEventListener("click", () => {
   if (!saved.stockJob || saved.stockJob.status !== "accepted" || saved.lastLocation !== "Corner Market") return;
   saved.stockJob.status = "completed";
+  addNotification("Reward received", "You earned 15 game credits for completing the market shift.");
   saved.credits = (saved.credits || 0) + 15;
   persist();
   updateJobUI();
@@ -264,6 +379,7 @@ $("complete-stock-job").addEventListener("click", () => {
 $("pickup-job").addEventListener("click", () => {
   if (!saved.job || saved.job.status !== "accepted" || saved.lastLocation !== "Corner Market") return;
   saved.job.status = "picked-up";
+  addNotification("Parcel picked up", "Your parcel is ready to deliver to Community Plaza.");
   persist();
   updateJobUI();
   $("job-state").textContent = "Parcel picked up at Corner Market. Now visit Community Plaza to deliver it.";
@@ -275,6 +391,7 @@ $("complete-job").addEventListener("click", () => {
     return;
   }
   saved.job.status = "completed";
+  addNotification("Reward received", "You earned 25 game credits for completing the delivery.");
   saved.credits = (saved.credits || 0) + 25;
   persist();
   updateJobUI();
