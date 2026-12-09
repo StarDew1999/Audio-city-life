@@ -48,13 +48,13 @@ if (saved.profile) {
   $("continue-saved").hidden = false;
 }
 const playSound = (name, testMode = false) => {
-  if (!$("#sound-toggle").checked || !$("#sound-volume").valueAsNumber) {
-    if (testMode) $("#sound-description").textContent = "Sound effects are muted or the volume is at zero. Turn them on and raise the volume to test original synthesized footsteps.";
+  if (!$("sound-toggle").checked || !$("sound-volume").valueAsNumber) {
+    if (testMode) $("sound-description").textContent = "Sound effects are muted or the volume is at zero. Turn them on and raise the volume to test original synthesized footsteps.";
     return Promise.resolve(false);
   }
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
   if (!AudioContextClass) {
-    if (testMode) $("#sound-description").textContent = "Sound playback is not supported in this browser. Written descriptions remain available.";
+    if (testMode) $("sound-description").textContent = "Sound playback is not supported in this browser. Written descriptions remain available.";
     return Promise.resolve(false);
   }
   let context;
@@ -62,7 +62,7 @@ const playSound = (name, testMode = false) => {
     context = new AudioContextClass();
     const now = context.currentTime;
     const master = context.createGain();
-    master.gain.value = $("#sound-volume").valueAsNumber / 100 * 0.42;
+    master.gain.value = $("sound-volume").valueAsNumber / 100 * 0.42;
     master.connect(context.destination);
     const shoe = saved.profile?.footwear || "sneakers";
     const shoeTone = shoe === "boots" ? 1150 : shoe === "high-heels" ? 2100 : shoe === "dress-shoes" ? 1650 : shoe === "barefoot" ? 420 : 900;
@@ -106,12 +106,12 @@ const playSound = (name, testMode = false) => {
       }
     };
     [0, 0.34, 0.68, 1.02].forEach((offset, index) => makeStep(now + offset, index));
-    if (testMode) $("#sound-description").textContent = "Sound test: four original synthesized footsteps on a hard path, shaped for " + shoe.replace("-", " ") + ".";
+    if (testMode) $("sound-description").textContent = "Sound test: four original synthesized footsteps on a hard path, shaped for " + shoe.replace("-", " ") + ".";
     window.setTimeout(() => context.close().catch(() => {}), 1750);
     return Promise.resolve(true);
   } catch (_) {
     if (context) context.close().catch(() => {});
-    if (testMode) $("#sound-description").textContent = "The synthesized footstep effect could not play. Written instructions remain available.";
+    if (testMode) $("sound-description").textContent = "The synthesized footstep effect could not play. Written instructions remain available.";
     return Promise.resolve(false);
   }
 };
