@@ -21,7 +21,7 @@ const focusNotificationDestination = () => {
   const rawTarget = window.location.hash;
   if (!rawTarget || !/^#[a-z0-9-]+$/i.test(rawTarget)) return;
   const destination = document.querySelector(rawTarget);
-  if (!destination) return;
+  if (!destination || destination.closest("[hidden]")) return;
   if (!destination.hasAttribute("tabindex") && !/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(destination.tagName)) {
     destination.setAttribute("tabindex", "-1");
   }
@@ -281,7 +281,8 @@ const enterGame = (profile, announce) => {
   updateJobUI();
   updateHomeUI();
   $("game").scrollIntoView({block:"start"});
-  $("neighborhood-heading").focus();
+  if (window.location.hash && document.querySelector(window.location.hash)) focusNotificationDestination();
+  else $("neighborhood-heading").focus();
 };
 $("begin").addEventListener("click", () => {
   $("welcome").hidden = true;
