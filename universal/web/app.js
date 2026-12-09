@@ -506,13 +506,14 @@ const renderDriving=()=>{
   const step=drivingRoute[Math.min(trip.step,drivingRoute.length-1)];
   $("driving-instruction").textContent=trip.complete?"Arrived: "+trip.destination+". Your trip progress is saved on this device.":(trip.detour?"Side-street detour: "+trip.detour+". Rejoin the main route when ready. ":"")+step.instruction;
   $("driving-progress").textContent="Route progress: "+Math.min(trip.step+1,drivingRoute.length)+" of "+drivingRoute.length+". Current road: "+step.road+". Destination: "+trip.destination+".";
-  $("advance-driving").disabled=trip.complete;
+  $("advance-driving").disabled=trip.complete||Boolean(trip.detour)||step.type==="exit";
+  $("take-exit").disabled=trip.complete||Boolean(trip.detour)||step.type!=="exit";
   $("take-side-street").disabled=trip.complete||Boolean(trip.detour);
   $("miss-driving-turn").disabled=trip.complete||trip.detour==="Recalculating after a missed turn";
 };
 $("travel-mode").addEventListener("change",renderDriving);
 $("start-driving").addEventListener("click",()=>{
-  const destination=$("driving-destination").value;
+  const destination="Toronto, Ontario, Canada";
   saved.drivingTrip={destination,step:0,complete:false,detour:""};
   persist();renderDriving();
   $("driving-instruction").textContent="Trip started. "+drivingRoute[0].instruction;
@@ -523,6 +524,14 @@ $("advance-driving").addEventListener("click",()=>{
   if(trip.step<drivingRoute.length-1)trip.step++;
   if(trip.step===drivingRoute.length-1)trip.complete=true;
   persist();renderDriving();
+});
+$("take-exit").addEventListener("click",()=>{
+  const trip=currentTrip();if(!trip||trip.complete||trip.detour)return;
+  const step=drivingRoute[trip.step];if(step.type!=="exit")return;
+  trip.step=Math.min(trip.step+1,drivingRoute.length-1);
+  if(trip.step===drivingRoute.length-1)trip.complete=true;
+  persist();renderDriving();
+  $("driving-instruction").textContent="Exit taken: "+step.road+". "+(trip.complete?"You have arrived.":drivingRoute[trip.step].instruction);
 });
 $("take-side-street").addEventListener("click",()=>{
   const trip=currentTrip();if(!trip||trip.complete||trip.detour)return;
