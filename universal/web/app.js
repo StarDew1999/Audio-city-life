@@ -245,7 +245,7 @@ else marketCart().forEach(line=>{const p=MARKET_CATALOG.find(x=>x.id===line.id);
 const li=document.createElement("li");li.className="product-row";const details=document.createElement("span");details.textContent=p.name+", quantity "+line.quantity+", line total "+(p.price*line.quantity)+" credits.";
 const remove=document.createElement("button");remove.type="button";remove.textContent="Remove one "+p.name;remove.disabled=!atMarket;remove.addEventListener("click",()=>{line.quantity-=1;if(line.quantity<1)saved.marketCart=marketCart().filter(x=>x.id!==line.id);persist();updateMarketUI();});
 li.append(details,remove);cartList.append(li);});
-const total=marketTotal();$("market-cart-total").textContent="Basket total: "+total+" game credits. Wallet: "+(saved.credits||0)+" game credits.";
+const total=marketTotal();$("market-cart-total").textContent="Basket total: "+total+" game credits.";
 $("market-checkout").disabled=!atMarket||total===0||total>(saved.credits||0);$("market-clear-cart").disabled=!atMarket||total===0;
 const ownedList=$("market-owned-list");ownedList.replaceChildren();
 if(!marketOwned().length){const empty=document.createElement("li");empty.textContent="No FreshWay Market products purchased yet.";ownedList.append(empty);}
