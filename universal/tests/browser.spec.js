@@ -3,7 +3,7 @@ import axe from "axe-core";
 
 test("a player can create, save, explore, and complete the starter delivery", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Welcome to Audio City Life" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Welcome to Globe & Homestead" })).toBeVisible();
 
   await page.getByRole("button", { name: "Begin character setup" }).click();
   await page.getByLabel("Character name").fill("Test Player");
