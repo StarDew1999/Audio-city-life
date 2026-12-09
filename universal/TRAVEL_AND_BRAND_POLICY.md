@@ -102,3 +102,11 @@ Only items marked original, reviewed factual reference, or licensed may enter a 
 ## Current implementation status
 
 This file records planned requirements and safeguards only. It does not add playable travel, real-world brand partnerships, legal clearance, or store approval.
+
+## Interactive navigation implementation status
+
+The browser prototype now includes a GPS-style *simulated* driving flow for the Charlotte-to-Toronto example. It advances through the listed highway corridor, calls out the two currently documented exits, supports a simulated side-street detour and missed-turn recovery, and saves trip progress in browser storage. It is not live GPS, turn-by-turn routing generated from road geometry, live traffic, or real-world vehicle control. Side-street detours are generic simulation steps, not claims about a particular mapped street.
+
+A short neighborhood walking route provides sidewalk, pedestrian-path, and marked-crossing instructions. Pedestrian gameplay is designed around safe pedestrian infrastructure rather than walking in active vehicle lanes.
+
+The airport directory currently names CLT, RDU, BUF, and YYZ as factual destinations. Airport check-in, flight schedules, gates, boarding, and air travel are not yet playable. A production navigation system still requires selection and licensing review of road-network, geocoding, routing, and map providers, plus route validation and device testing. Browser geolocation, if ever offered, must be opt-in, clearly explained, and never required for core gameplay.
