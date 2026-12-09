@@ -4,9 +4,19 @@ Status: product requirements and release safeguards. This document does not mean
 
 ## Product direction
 
-Audio City Life should grow into a connected, accessible world where players can travel between real-world-inspired locations across states and countries.
+Audio City Life should grow into a connected, accessible world using real-world geography: actual countries, states/provinces, cities and towns, and road networks. Fictional businesses and characters exist within those real locations. The game must not substitute invented state or country names for real geography.
 
-### Travel systems (planned)
+### Real-world geography model
+
+- Use actual country names and their real administrative regions (states, provinces, territories, and equivalent divisions).
+- Use actual city and town names and place them in the correct state/province and country. Preserve real geographic relationships so nearby destinations are actually nearby in the game world.
+- Use real public road and highway names/numbers only when supported by the selected licensed geographic dataset.
+- Use real airports, railway stations, ports, and other public travel hubs as factual destinations when the source data and use rights permit.
+- Build fictional stores, malls, homes, employers, service providers, and transport brands into those real geographic settings. A real address or place name does not grant permission to use a business's logo, photos, interior design, or branding.
+- The world directory should let players browse Country → State/Province → City/Town → Neighborhood → Destination, with accessible spoken descriptions and a text-based alternative to maps.
+- Initial geographic coverage should be deliberately limited and accurate, then expanded region by region and country by country. Do not claim worldwide coverage until the data and travel routes exist.
+
+## Travel systems (planned)
 
 1. **Local and regional travel:** walk, drive, and use fictional rideshare, taxi, bus, and rail services between neighborhoods and nearby cities.
 2. **Interstate travel:** connect cities across state borders; support road trips, intercity buses, and passenger rail where routes are designed.
