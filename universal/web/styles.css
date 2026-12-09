@@ -19,3 +19,5 @@ footer{padding-block:1rem 2rem;color:#c5d4e7;font-size:.9rem}.large-text{font-si
 #sound-volume{width:100%;min-height:2.5rem;accent-color:#a8d3ff}
 #sound-volume-value{font-weight:700;color:#d5e9ff}
 #test-sound{margin-block:.5rem}
+
+.product-list{list-style:none;padding:0;display:grid;gap:.75rem}.product-row{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:.8rem;padding:.9rem;border:1px solid #7795b8;border-radius:.7rem;background:#203650}.product-row>div{flex:1 1 16rem;min-width:0}.product-row p{margin:.3rem 0 0;color:#d5e9ff}.product-row button{flex:0 1 auto}.product-row button:disabled{opacity:.55;cursor:not-allowed}
