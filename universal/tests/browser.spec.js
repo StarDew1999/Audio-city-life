@@ -272,6 +272,15 @@ test("interactive driving supports highway steps, exits, side streets, missed tu
   await page.reload();
   await page.getByRole("button", { name: "Continue saved character" }).click();
   await expect(page.locator("#driving-progress")).toContainText("I-79 North");
+  await page.getByRole("button", { name: "Continue along route" }).click();
+  await expect(page.locator("#driving-progress")).toContainText("I-90 East");
+  await page.getByRole("button", { name: "Continue along route" }).click();
+  await expect(page.getByRole("button", { name: "Take the indicated exit" })).toBeEnabled();
+  await page.getByRole("button", { name: "Take the indicated exit" }).click();
+  await expect(page.locator("#driving-instruction")).toContainText("Exit taken: I-90 Exit 53");
+  await expect(page.locator("#driving-progress")).toContainText("I-190 Exit 9");
+  await page.getByRole("button", { name: "Take the indicated exit" }).click();
+  await expect(page.locator("#driving-instruction")).toContainText("Exit taken: I-190 Exit 9");
   await page.getByLabel("Choose how your character travels").selectOption("walking");
   await expect(page.locator("#travel-mode-description")).toContainText("sidewalks");
   await page.getByRole("button", { name: "Start neighborhood walk" }).click();
