@@ -1,8 +1,8 @@
 {
-  "name": "audio-city-life",
+  "name": "globe-and-homestead",
   "version": "0.2.0",
   "private": true,
-  "description": "Audio City Life cross-platform game client",
+  "description": "Globe & Homestead accessible life simulator cross-platform game client",
   "scripts": {
     "cap:sync": "cap sync",
     "cap:android": "cap open android",
