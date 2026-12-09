@@ -506,7 +506,7 @@ const renderDriving=()=>{
   const step=drivingRoute[Math.min(trip.step,drivingRoute.length-1)];
   $("driving-instruction").textContent=trip.complete?"Arrived: "+trip.destination+". Your trip progress is saved on this device.":(trip.detour?"Side-street detour: "+trip.detour+". Rejoin the main route when ready. ":"")+step.instruction;
   $("driving-progress").textContent="Route progress: "+Math.min(trip.step+1,drivingRoute.length)+" of "+drivingRoute.length+". Current road: "+step.road+". Destination: "+trip.destination+".";
-  $("advance-driving").disabled=trip.complete||Boolean(trip.detour)||step.type==="exit";
+  $("advance-driving").disabled=trip.complete||(step.type==="exit"&&!trip.detour);
   $("take-exit").disabled=trip.complete||Boolean(trip.detour)||step.type!=="exit";
   $("take-side-street").disabled=trip.complete||Boolean(trip.detour);
   $("miss-driving-turn").disabled=trip.complete||trip.detour==="Recalculating after a missed turn";
