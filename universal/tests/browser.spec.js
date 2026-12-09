@@ -382,3 +382,31 @@ test("spoken navigation is optional, reads the current instruction, and can be s
   const cancelCount = await page.evaluate(() => window.__spokenNavigation.cancelCount);
   expect(cancelCount).toBeGreaterThanOrEqual(2);
 });
+
+
+test("players can adopt a companion and care for the pet with progress saved on this device", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Begin character setup" }).click();
+  await page.getByLabel("Character name").fill("Pet Care Tester");
+  await page.getByRole("button", { name: "Enter my neighborhood" }).click();
+
+  await page.getByLabel("Choose a companion").selectOption("rabbit");
+  await page.getByLabel("Give your companion a name (optional)").fill("Clover");
+  await expect(page.getByRole("button", { name: "Adopt companion at Animal Welcome Center" })).toBeDisabled();
+  await page.getByRole("button", { name: "Visit Animal Welcome Center" }).click();
+  await page.getByRole("button", { name: "Adopt companion at Animal Welcome Center" }).click();
+  await expect(page.locator("#pet-adoption-status")).toContainText("You adopted Clover the rabbit");
+  await expect(page.locator("#pet-needs-status")).toContainText("Food: 100 percent");
+  await page.getByRole("button", { name: "Give food" }).click();
+  await expect(page.locator("#pet-care-status")).toContainText("Food level: 100 percent");
+  await page.getByRole("button", { name: "Give fresh water" }).click();
+  await expect(page.locator("#pet-care-status")).toContainText("Water level: 100 percent");
+  await page.getByRole("button", { name: "Play together" }).click();
+  await expect(page.locator("#pet-care-status")).toContainText("Happiness: 100 percent");
+  await page.getByRole("button", { name: "Return to my home" }).click();
+  await expect(page.locator("#pet-list")).toContainText("Clover the rabbit");
+  await page.reload();
+  await page.getByRole("button", { name: "Continue saved character" }).click();
+  await expect(page.locator("#pet-list")).toContainText("Clover the rabbit");
+  await expect(page.locator("#pet-list")).toContainText("Happiness: 100 percent");
+});
