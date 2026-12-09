@@ -684,11 +684,12 @@ const renderPets=()=>{
  if(!pets.length){select.add(new Option("No companion adopted yet",""));select.disabled=true;}
  else{pets.forEach(p=>select.add(new Option(p.name+" the "+p.species,p.id)));select.disabled=false;if(pets.some(p=>p.id===previous))select.value=previous;}
  const pet=selectedPet();
- ["feed-pet","water-pet","play-pet"].forEach(id=>$(id).disabled=!pet);
+ const canCare=Boolean(pet)&&saved.lastLocation==="your home";
+ ["feed-pet","water-pet","play-pet"].forEach(id=>$(id).disabled=!canCare);
  const list=$("pet-list");list.replaceChildren();
  if(!pets.length){const li=document.createElement("li");li.textContent="No companions adopted yet.";list.append(li);}
  pets.forEach(p=>{const li=document.createElement("li");li.textContent=p.name+" the "+p.species+". Food: "+p.food+" percent. Water: "+p.water+" percent. Happiness: "+p.happiness+" percent.";list.append(li);});
- $("pet-needs-status").textContent=pet?"Care for "+pet.name+". Food: "+pet.food+" percent. Water: "+pet.water+" percent. Happiness: "+pet.happiness+" percent.":"Your companion's care information will appear here after adoption.";
+ $("pet-needs-status").textContent=pet?(canCare?"Care for "+pet.name+". Food: "+pet.food+" percent. Water: "+pet.water+" percent. Happiness: "+pet.happiness+" percent.":"Visit your home to care for "+pet.name+". Food: "+pet.food+" percent. Water: "+pet.water+" percent. Happiness: "+pet.happiness+" percent."):"Your companion's care information will appear here after adoption.";
 };
 $("adopt-pet").addEventListener("click",()=>{
  if(saved.lastLocation!=="Animal Welcome Center"||petStore().length>=3)return;
