@@ -145,15 +145,12 @@
 <select id="travel-mode"><option value="driving">Drive on roads</option><option value="walking">Walk on sidewalks and pedestrian paths</option></select>
 </div>
 <p id="travel-mode-description">Driving mode: follow the Charlotte-to-Toronto route and make the indicated highway and exit choices.</p>
-<div class="field">
-<label for="driving-destination">Driving destination</label>
-<select id="driving-destination"><option value="Toronto, Ontario, Canada">Toronto, Ontario, Canada</option><option value="Buffalo, New York, United States">Buffalo, New York, United States</option><option value="Niagara Falls, Ontario, Canada">Niagara Falls, Ontario, Canada</option></select>
-</div>
 <button id="start-driving" type="button">Start interactive trip</button>
 <p id="driving-instruction" class="status" role="status" aria-live="polite">Your route is ready. Start a trip to hear the first navigation instruction.</p>
 <p id="driving-progress" class="status" aria-live="polite">No active trip.</p>
 <div class="location-list">
 <button id="advance-driving" type="button" disabled>Continue along route</button>
+<button id="take-exit" type="button" disabled>Take the indicated exit</button>
 <button id="take-side-street" type="button" disabled>Take a side street</button>
 <button id="miss-driving-turn" type="button" disabled>Miss this turn / exit</button>
 </div>
