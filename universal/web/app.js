@@ -466,7 +466,7 @@ $("complete-job").addEventListener("click", () => {
 const travelSelect = $("travel-destination");
 if (saved.travelDestination) {
   travelSelect.value = saved.travelDestination;
-  $("travel-directory-status").textContent = "Saved destination: " + saved.travelDestination + ". Travel is not active yet.";
+  $("travel-directory-status").textContent = "Saved destination: " + saved.travelDestination + ". The interactive driving simulator is available for the Charlotte-to-Toronto corridor.";
 }
 $("save-travel-destination").addEventListener("click", () => {
   const destination = travelSelect.value;
@@ -476,7 +476,7 @@ $("save-travel-destination").addEventListener("click", () => {
   }
   saved.travelDestination = destination;
   persist();
-  $("travel-directory-status").textContent = "Your destination is saved: " + destination + ". This is a directory selection only; playable travel and route guidance are still being built.";
+  $("travel-directory-status").textContent = "Your destination is saved: " + destination + ". Your destination is saved. The interactive driving simulator currently supports its documented sample corridor.";
 });
 $("save-road-trip").addEventListener("click", () => {
   saved.savedRoadTrip = "Charlotte, North Carolina, United States → Toronto, Ontario, Canada";
