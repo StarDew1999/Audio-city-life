@@ -1,4 +1,4 @@
-# Audio City Life — Universal Rebuild
+# Globe & Homestead — Universal Rebuild
 
 This folder is the isolated foundation for the new cross-platform game. It does not replace the existing game at the repository root.
 
