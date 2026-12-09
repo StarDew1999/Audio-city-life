@@ -215,6 +215,44 @@ $("preview-notification-sound").addEventListener("click", () => {
 });
 
 
+const MARKET_CATALOG = [
+{id:"orchard-apples",name:"Orchard Fresh Apples",brand:"Orchard Day",category:"Fresh produce",price:3,description:"A bag of crisp red apples from the fictional Orchard Day brand."},
+{id:"whole-milk",name:"Farmhouse Whole Milk",brand:"MeadowMorn",category:"Dairy",price:4,description:"A one-quart carton of whole milk from MeadowMorn."},
+{id:"sandwich-bread",name:"Soft Sandwich Bread",brand:"DailyLoaf",category:"Bakery",price:3,description:"A fresh loaf of soft sliced sandwich bread from DailyLoaf."},
+{id:"crunch-cereal",name:"Honey Crunch Cereal",brand:"Sunny Spoon",category:"Breakfast",price:5,description:"A family-size box of honey-flavored cereal from Sunny Spoon."},
+{id:"spring-water",name:"Spring Water",brand:"ClearBrook",category:"Drinks",price:2,description:"A bottle of drinking water from ClearBrook."},
+{id:"potato-chips",name:"Sea Salt Potato Chips",brand:"Crisp Harbor",category:"Snacks",price:3,description:"A share-size bag of sea salt potato chips from Crisp Harbor."},
+{id:"pasta",name:"Classic Pasta",brand:"Golden Table",category:"Pantry",price:2,description:"A one-pound package of dry pasta from Golden Table."},
+{id:"dish-soap",name:"Fresh Citrus Dish Soap",brand:"BrightNest",category:"Household",price:4,description:"A bottle of citrus-scented dish soap from BrightNest."}
+];
+const marketCart=()=>{if(!Array.isArray(saved.marketCart))saved.marketCart=[];return saved.marketCart;};
+const marketOwned=()=>{if(!Array.isArray(saved.marketOwned))saved.marketOwned=[];return saved.marketOwned;};
+const marketTotal=()=>marketCart().reduce((sum,line)=>{const p=MARKET_CATALOG.find(x=>x.id===line.id);return sum+(p?p.price*line.quantity:0);},0);
+const updateMarketUI=()=>{
+const atMarket=saved.lastLocation==="FreshWay Market";
+$("market-location-status").textContent=atMarket?"You are inside FreshWay Market. Browse the shelves and add products to your basket.":"You are not at FreshWay Market. Visit the store in the starter neighborhood to shop.";
+const productList=$("market-product-list");productList.replaceChildren();
+MARKET_CATALOG.forEach(product=>{
+const li=document.createElement("li");li.className="product-row";const details=document.createElement("div");const name=document.createElement("strong");name.textContent=product.name;
+const info=document.createElement("p");info.textContent=product.brand+" · "+product.category+" · "+product.price+" game credits. "+product.description;details.append(name,info);
+const add=document.createElement("button");add.type="button";add.textContent="Add "+product.name+" to basket";add.disabled=!atMarket;
+add.addEventListener("click",()=>{if(saved.lastLocation!=="FreshWay Market")return;const line=marketCart().find(x=>x.id===product.id);if(line)line.quantity+=1;else marketCart().push({id:product.id,quantity:1});persist();updateMarketUI();$("market-purchase-status").textContent=product.name+" added to your shopping basket.";});
+li.append(details,add);productList.append(li);
+});
+const cartList=$("market-cart-list");cartList.replaceChildren();
+if(!marketCart().length){const empty=document.createElement("li");empty.textContent="Your shopping basket is empty.";cartList.append(empty);}
+else marketCart().forEach(line=>{const p=MARKET_CATALOG.find(x=>x.id===line.id);if(!p||!Number.isInteger(line.quantity)||line.quantity<1)return;
+const li=document.createElement("li");li.className="product-row";const details=document.createElement("span");details.textContent=p.name+", quantity "+line.quantity+", line total "+(p.price*line.quantity)+" credits.";
+const remove=document.createElement("button");remove.type="button";remove.textContent="Remove one "+p.name;remove.disabled=!atMarket;remove.addEventListener("click",()=>{line.quantity-=1;if(line.quantity<1)saved.marketCart=marketCart().filter(x=>x.id!==line.id);persist();updateMarketUI();});
+li.append(details,remove);cartList.append(li);});
+const total=marketTotal();$("market-cart-total").textContent="Basket total: "+total+" game credits. Wallet: "+(saved.credits||0)+" game credits.";
+$("market-checkout").disabled=!atMarket||total===0||total>(saved.credits||0);$("market-clear-cart").disabled=!atMarket||total===0;
+const ownedList=$("market-owned-list");ownedList.replaceChildren();
+if(!marketOwned().length){const empty=document.createElement("li");empty.textContent="No FreshWay Market products purchased yet.";ownedList.append(empty);}
+else marketOwned().forEach(entry=>{const p=MARKET_CATALOG.find(x=>x.id===entry.id);if(!p)return;const li=document.createElement("li");li.textContent=p.name+", quantity "+entry.quantity+". "+p.description;ownedList.append(li);});
+$("market-owned-status").textContent=marketOwned().length?"Your shopping bag contains "+marketOwned().reduce((sum,x)=>sum+x.quantity,0)+" products across "+marketOwned().length+" product types. Purchases are saved on this device.":"You have not purchased any FreshWay Market products yet.";
+};
+
 const updateJobUI = () => {
   const status = saved.job ? saved.job.status : "not-started";
   $("accept-job").hidden = status !== "not-started";
@@ -280,6 +318,7 @@ const enterGame = (profile, announce) => {
     : "Welcome home, " + profile.name + ". You are starting at your " + profile.homeLabel.toLowerCase() + ". Choose a neighborhood location to visit.";
   updateJobUI();
   updateHomeUI();
+  updateMarketUI();
   $("game").scrollIntoView({block:"start"});
   if (window.location.hash && document.querySelector(window.location.hash)) focusNotificationDestination();
   else $("neighborhood-heading").focus();
@@ -320,6 +359,17 @@ $("continue-saved").addEventListener("click", () => {
 });
 
 $("home-furniture").addEventListener("change", updateHomeUI);
+$("market-checkout").addEventListener("click",()=>{
+if(saved.lastLocation!=="FreshWay Market"){$("market-purchase-status").textContent="Visit FreshWay Market before checking out.";return;}
+const total=marketTotal();if(!total||total>(saved.credits||0)){$("market-purchase-status").textContent="Your basket is empty or your wallet does not have enough credits.";updateMarketUI();return;}
+const receipt=marketCart().map(line=>{const p=MARKET_CATALOG.find(x=>x.id===line.id);return p?p.name+" x "+line.quantity+" — "+(p.price*line.quantity)+" credits":"";}).filter(Boolean);
+marketCart().forEach(line=>{const owned=marketOwned().find(x=>x.id===line.id);if(owned)owned.quantity+=line.quantity;else marketOwned().push({id:line.id,quantity:line.quantity});});
+saved.credits=(saved.credits||0)-total;saved.marketCart=[];saved.lastReceipt={store:"FreshWay Market",lines:receipt,total,createdAt:new Date().toISOString()};persist();updateMarketUI();updateJobUI();
+$("market-purchase-status").textContent="Purchase complete at FreshWay Market. Receipt: "+receipt.join(". ")+". Total paid: "+total+" game credits. Remaining wallet: "+(saved.credits||0)+" credits. Your shopping bag has been updated.";
+addNotification("FreshWay Market purchase complete","You spent "+total+" game credits. Your receipt is available in the shopping area.");
+});
+$("market-clear-cart").addEventListener("click",()=>{if(saved.lastLocation!=="FreshWay Market")return;saved.marketCart=[];persist();updateMarketUI();$("market-purchase-status").textContent="Your shopping basket has been cleared.";});
+
 $("home-owned-furniture").addEventListener("change", () => {
   $("move-home-furniture").disabled = saved.lastLocation !== "your home" || !$("home-owned-furniture").value;
 });
@@ -422,6 +472,7 @@ document.querySelectorAll("[data-location]").forEach((button) => {
     playSound("footstepsConcrete");
     updateJobUI();
     updateHomeUI();
+    updateMarketUI();
   });
 });
 $("return-home").addEventListener("click", () => {
@@ -430,6 +481,7 @@ $("return-home").addEventListener("click", () => {
   $("location-status").textContent = "You returned home. Your last location is saved on this device.";
   updateJobUI();
   updateHomeUI();
+  updateMarketUI();
 });
 $("large-text").addEventListener("change", () => {
   root.classList.toggle("large-text", $("large-text").checked);
