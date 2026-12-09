@@ -309,3 +309,27 @@ test("walking route completes and real airport directory names the supported air
   await expect(page.locator("#airport-directory")).toContainText("Buffalo Niagara International Airport (BUF)");
   await expect(page.locator("#airport-directory")).toContainText("Toronto Pearson International Airport (YYZ)");
 });
+
+
+test("airport journey simulator saves check-in, security, boarding, and arrival progress", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Begin character setup" }).click();
+  await page.getByLabel("Character name").fill("Airport Traveler");
+  await page.getByRole("button", { name: "Enter my neighborhood" }).click();
+  await page.getByLabel("Departing airport").selectOption("CLT");
+  await page.getByLabel("Arrival airport").selectOption("YYZ");
+  await page.getByRole("button", { name: "Start airport journey" }).click();
+  await expect(page.locator("#airport-status")).toContainText("Charlotte Douglas International Airport");
+  await page.getByRole("button", { name: "Continue airport journey" }).click();
+  await expect(page.locator("#airport-status")).toContainText("Check-in complete");
+  await page.getByRole("button", { name: "Continue airport journey" }).click();
+  await expect(page.locator("#airport-status")).toContainText("security screening");
+  await page.reload();
+  await page.getByRole("button", { name: "Continue saved character" }).click();
+  await expect(page.locator("#airport-status")).toContainText("Security screening complete");
+  await page.getByRole("button", { name: "Continue airport journey" }).click();
+  await page.getByRole("button", { name: "Continue airport journey" }).click();
+  await page.getByRole("button", { name: "Continue airport journey" }).click();
+  await expect(page.locator("#airport-status")).toContainText("You have arrived");
+  await expect(page.getByRole("button", { name: "Continue airport journey" })).toBeDisabled();
+});
