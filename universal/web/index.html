@@ -274,6 +274,13 @@
 <button id="add-mall-store" type="button">Add this store to my mall</button>
 <h4>Stores in your mall</h4><ul id="player-mall-stores" aria-label="Stores in your mall"><li>No stores added yet.</li></ul>
 <button id="visit-player-mall" type="button">Visit my mall</button>
+<div class="field"><label for="mall-floor">Choose your current floor</label><select id="mall-floor"><option value="1">Floor 1 — Ground level</option><option value="2">Floor 2</option><option value="3">Floor 3</option></select></div>
+<div class="field"><label for="mall-destination-floor">Choose a floor to travel to</label><select id="mall-destination-floor"><option value="1">Floor 1 — Ground level</option><option value="2">Floor 2</option><option value="3">Floor 3</option></select></div>
+<div class="field"><label for="mall-vertical-route">Choose how to travel between floors</label><select id="mall-vertical-route"><option value="elevator">Elevator / lift — accessible, all floors</option><option value="escalator">Escalator — one floor at a time</option><option value="stairs">Stairs — one floor at a time</option></select></div>
+<button id="mall-travel-floor" type="button">Travel to selected floor</button>
+<button id="mall-preview-building-sound" type="button">Preview building sounds</button>
+<p id="mall-floor-status" class="status" role="status" aria-live="polite">Visit your mall to explore its three floors. Elevators, escalators, and stairs are available.</p>
+<p id="mall-sound-status" class="status" role="status" aria-live="polite">Optional synthesized sound effects are controlled by your main sound settings.</p>
 </div>
 </section>
 
