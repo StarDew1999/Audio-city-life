@@ -1,4 +1,4 @@
-# Mobile Store Preparation — Audio City Life
+# Mobile Store Preparation — Globe & Homestead
 
 ## Current status
 This is a preparation checklist, not a claim that the game is ready for store submission. The current browser test is an early prototype. It does not yet provide accounts, cloud saves, multiplayer, production content, final art, or release-grade QA.
