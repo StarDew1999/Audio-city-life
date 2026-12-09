@@ -235,7 +235,7 @@ test("cross-border road trip preview includes Canada highways and persists saved
   await page.getByRole("button", { name: "Begin character setup" }).click();
   await page.getByLabel("Character name").fill("Canada Road Trip Tester");
   await page.getByRole("button", { name: "Enter my neighborhood" }).click();
-  await expect(page.getByRole("option", { name: "Toronto", exact: true })).toHaveValue("Toronto, Ontario, Canada");
+  await expect(page.locator("#travel-destination")).toHaveValue("Toronto, Ontario, Canada");
   await page.getByLabel("Choose a city to explore").selectOption("Toronto, Ontario, Canada");
   await page.getByRole("button", { name: "Save selected destination" }).click();
   await expect(page.locator("#travel-directory-status")).toContainText("Toronto, Ontario, Canada");
