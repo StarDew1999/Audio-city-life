@@ -250,3 +250,33 @@ test("cross-border road trip preview includes Canada highways and persists saved
   await expect(page.locator("#travel-destination")).toHaveValue("Toronto, Ontario, Canada");
   await expect(page.locator("#road-trip-status")).toContainText("Saved road trip");
 });
+
+
+test("interactive driving supports highway steps, exits, side streets, missed turns, and persistence", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Begin character setup" }).click();
+  await page.getByLabel("Character name").fill("Road Trip Player");
+  await page.getByRole("button", { name: "Enter my neighborhood" }).click();
+  await page.getByRole("button", { name: "Start interactive trip" }).click();
+  await expect(page.locator("#driving-instruction")).toContainText("Interstate 77 North");
+  await page.getByRole("button", { name: "Continue along route" }).click();
+  await expect(page.locator("#driving-progress")).toContainText("I-79 North");
+  await page.getByRole("button", { name: "Take a side street" }).click();
+  await expect(page.locator("#driving-instruction")).toContainText("local side street");
+  await page.getByRole("button", { name: "Continue along route" }).click();
+  await expect(page.locator("#driving-instruction")).toContainText("Interstate 79 North");
+  await page.getByRole("button", { name: "Miss this turn / exit" }).click();
+  await expect(page.locator("#driving-instruction")).toContainText("missed the turn");
+  await page.getByRole("button", { name: "Continue along route" }).click();
+  await expect(page.locator("#driving-instruction")).toContainText("Interstate 79 North");
+  await page.reload();
+  await page.getByRole("button", { name: "Continue saved character" }).click();
+  await expect(page.locator("#driving-progress")).toContainText("I-79 North");
+  await page.getByLabel("Choose how your character travels").selectOption("walking");
+  await expect(page.locator("#travel-mode-description")).toContainText("sidewalks");
+  await page.getByRole("button", { name: "Start neighborhood walk" }).click();
+  await expect(page.locator("#walking-instruction")).toContainText("sidewalk");
+  await page.getByRole("button", { name: "Walk to the next place" }).click();
+  await expect(page.locator("#walking-instruction")).toContainText("pedestrian crossing");
+  await expect(page.getByRole("heading", { name: "Real-world airport directory" })).toBeVisible();
+});
