@@ -1,5 +1,13 @@
 # Mobile Store Preparation — Globe & Homestead
 
+## Official product branding
+- Official title: **Globe & Homestead**.
+- Web/domain spelling: **Globe and Homestead**; intended domain: `globeandhomestead.com` (domain registration/ownership has not been verified).
+- Store listing display name: **Globe & Homestead**.
+- Working subtitle/tagline: **Your life. Your world.**
+- Store listing copy below is a draft only. Do not publish until the app is genuinely release-ready and the owner approves submission.
+- Preliminary Apple App Store and Google Play searches did not surface an exact listing under this full title. This is not a guarantee of listing-name acceptance, trademark availability, or domain availability.
+
 ## Current status
 This is a preparation checklist, not a claim that the game is ready for store submission. The current browser test is an early prototype. It does not yet provide accounts, cloud saves, multiplayer, production content, final art, or release-grade QA.
 
