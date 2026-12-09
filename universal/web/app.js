@@ -588,6 +588,43 @@ $("miss-driving-turn").addEventListener("click",()=>{
   $("driving-instruction").textContent="You missed the turn. The in-game navigator is recalculating a simplified route. Choose Continue along route to rejoin the next verified route segment.";
 });
 if(currentTrip())renderDriving();
+
+const airports={
+ CLT:"Charlotte Douglas International Airport",
+ RDU:"Raleigh-Durham International Airport",
+ BUF:"Buffalo Niagara International Airport",
+ YYZ:"Toronto Pearson International Airport"
+};
+const airportSteps=[
+ (origin,destination)=>"Welcome to "+airports[origin]+". You are at the terminal entrance. Find the fictional Skyway North check-in desk.",
+ ()=>"Check-in complete. Your fictional boarding pass is ready. Keep your identification and travel documents accessible.",
+ ()=>"Proceed to the security screening area. Follow airport staff instructions and screening requirements.",
+ ()=>"Security screening complete. Follow terminal signs to your assigned gate area. This is a practice gate, not a live gate assignment.",
+ ()=>"Your fictional flight is ready for boarding. Listen for your boarding group and follow the accessible boarding instructions.",
+ ()=>"You are aboard the fictional Skyway North flight. The flight segment is simulated; no real aircraft or schedule is being tracked.",
+ (origin,destination)=>"Welcome to "+airports[destination]+". You have arrived. Follow airport signs to baggage claim or ground transportation."
+];
+const airportJourney=()=>saved.airportJourney&&typeof saved.airportJourney==="object"?saved.airportJourney:null;
+const renderAirportJourney=()=>{
+ const journey=airportJourney();
+ if(!journey){$("next-airport-step").disabled=true;return;}
+ const step=Math.min(journey.step,airportSteps.length-1);
+ $("airport-status").textContent="Airport journey step "+(step+1)+" of "+airportSteps.length+". "+airportSteps[step](journey.origin,journey.destination);
+ $("next-airport-step").disabled=journey.complete;
+};
+$("start-airport-journey").addEventListener("click",()=>{
+ const origin=$("airport-origin").value,destination=$("airport-destination").value;
+ if(origin===destination){$("airport-status").textContent="Choose two different airports for your practice journey.";return;}
+ saved.airportJourney={origin,destination,step:0,complete:false};persist();renderAirportJourney();
+});
+$("next-airport-step").addEventListener("click",()=>{
+ const journey=airportJourney();if(!journey||journey.complete)return;
+ journey.step=Math.min(journey.step+1,airportSteps.length-1);
+ journey.complete=journey.step===airportSteps.length-1;
+ persist();renderAirportJourney();
+});
+if(airportJourney())renderAirportJourney();
+
 const walkingSteps=[
   "Leave home and follow the sidewalk toward the neighborhood corner.",
   "Reach the marked pedestrian crossing. Wait for the crossing signal before crossing.",
