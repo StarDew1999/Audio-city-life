@@ -47,39 +47,73 @@ if (saved.profile) {
   $("saved-profile-status").textContent = "A character is saved on this device. You can continue or create a different character.";
   $("continue-saved").hidden = false;
 }
-const SOUND_ASSETS = {
-  footstepsConcrete: "https://static.3dvalley.com/kn/impact-sounds.footstep_concrete_000/footstep_concrete_000.mp3"
-};
 const playSound = (name, testMode = false) => {
-  if (!$("sound-toggle").checked || !$("sound-volume").valueAsNumber) {
-    if (testMode) $("sound-description").textContent = "Sound effects are muted or the volume is at zero. Turn them on and raise the volume to test playback.";
+  if (!$("#sound-toggle").checked || !$("#sound-volume").valueAsNumber) {
+    if (testMode) $("#sound-description").textContent = "Sound effects are muted or the volume is at zero. Turn them on and raise the volume to test original synthesized footsteps.";
     return Promise.resolve(false);
   }
-  const source = SOUND_ASSETS[name];
-  if (!source) {
-    if (testMode) $("sound-description").textContent = "This sound is not available yet.";
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) {
+    if (testMode) $("#sound-description").textContent = "Sound playback is not supported in this browser. Written descriptions remain available.";
     return Promise.resolve(false);
   }
-  const sound = new Audio();
-  sound.preload = "auto";
-  sound.volume = $("sound-volume").valueAsNumber / 100;
-  if (testMode) {
-    $("sound-description").textContent = "Sound test: loading the real footstep recording.";
-    sound.addEventListener("ended", () => {
-      $("sound-description").textContent = "Sound test complete. The footstep recording played to the end.";
-    }, { once: true });
-    sound.addEventListener("error", () => {
-      $("sound-description").textContent = "Sound test failed. The footstep recording could not be loaded or decoded.";
-    }, { once: true });
+  let context;
+  try {
+    context = new AudioContextClass();
+    const now = context.currentTime;
+    const master = context.createGain();
+    master.gain.value = $("#sound-volume").valueAsNumber / 100 * 0.42;
+    master.connect(context.destination);
+    const shoe = saved.profile?.footwear || "sneakers";
+    const shoeTone = shoe === "boots" ? 1150 : shoe === "high-heels" ? 2100 : shoe === "dress-shoes" ? 1650 : shoe === "barefoot" ? 420 : 900;
+    const makeStep = (at, index) => {
+      const duration = shoe === "boots" ? 0.22 : 0.16;
+      const buffer = context.createBuffer(1, Math.floor(context.sampleRate * duration), context.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / data.length, 2.8);
+      const noise = context.createBufferSource();
+      noise.buffer = buffer;
+      const filter = context.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(shoeTone, at);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(240, shoeTone * 0.42), at + duration);
+      const stepGain = context.createGain();
+      stepGain.gain.setValueAtTime(0.0001, at);
+      stepGain.gain.exponentialRampToValueAtTime(index % 2 ? 0.28 : 0.34, at + 0.012);
+      stepGain.gain.exponentialRampToValueAtTime(0.0001, at + duration);
+      noise.connect(filter); filter.connect(stepGain); stepGain.connect(master);
+      noise.start(at); noise.stop(at + duration);
+      const thud = context.createOscillator();
+      const thudGain = context.createGain();
+      thud.type = "sine";
+      thud.frequency.setValueAtTime(shoe === "boots" ? 88 : 118, at);
+      thud.frequency.exponentialRampToValueAtTime(48, at + 0.11);
+      thudGain.gain.setValueAtTime(0.0001, at);
+      thudGain.gain.exponentialRampToValueAtTime(0.2, at + 0.008);
+      thudGain.gain.exponentialRampToValueAtTime(0.0001, at + 0.12);
+      thud.connect(thudGain); thudGain.connect(master);
+      thud.start(at); thud.stop(at + 0.13);
+      if (shoe === "high-heels" || shoe === "dress-shoes") {
+        const click = context.createOscillator();
+        const clickGain = context.createGain();
+        click.type = "triangle";
+        click.frequency.setValueAtTime(shoeTone * 1.25, at + 0.018);
+        clickGain.gain.setValueAtTime(0.0001, at + 0.018);
+        clickGain.gain.exponentialRampToValueAtTime(0.075, at + 0.025);
+        clickGain.gain.exponentialRampToValueAtTime(0.0001, at + 0.07);
+        click.connect(clickGain); clickGain.connect(master);
+        click.start(at + 0.018); click.stop(at + 0.075);
+      }
+    };
+    [0, 0.34, 0.68, 1.02].forEach((offset, index) => makeStep(now + offset, index));
+    if (testMode) $("#sound-description").textContent = "Sound test: four original synthesized footsteps on a hard path, shaped for " + shoe.replace("-", " ") + ".";
+    window.setTimeout(() => context.close().catch(() => {}), 1750);
+    return Promise.resolve(true);
+  } catch (_) {
+    if (context) context.close().catch(() => {});
+    if (testMode) $("#sound-description").textContent = "The synthesized footstep effect could not play. Written instructions remain available.";
+    return Promise.resolve(false);
   }
-  sound.src = source;
-  return sound.play().then(() => {
-    if (testMode) $("sound-description").textContent = "Sound test: the footstep recording is playing.";
-    return true;
-  }).catch(() => {
-    if (testMode) $("sound-description").textContent = "Sound test failed. The footstep recording could not be played. Check the connection and try again.";
-    return false;
-  });
 };
 const applySettings = () => {
   const settings = saved.settings || {};
