@@ -115,7 +115,7 @@ const refreshNotifications = () => {
   const items = notificationStore();
   const unread = items.filter((item) => !item.read).length;
   $("notification-bell").textContent = "Notifications bell. " + unread + " unread";
-  $("notification-bell").setAttribute("aria-label", "Notifications, " + unread + " unread");
+  $("notification-bell").setAttribute("aria-label", "Notifications bell. " + unread + " unread");
   $("notification-summary").textContent = items.length
     ? items.length + " notifications. " + unread + " unread."
     : "No new notifications.";
