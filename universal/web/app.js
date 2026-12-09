@@ -498,6 +498,50 @@ const drivingRoute = [
   {road:"Highway 403 and Gardiner Expressway",instruction:"Follow Highway 403 and the Gardiner Expressway toward Toronto. Use local signs for your final destination.",type:"highway"},
   {road:"Toronto arrival",instruction:"You have arrived in Toronto, Ontario, Canada. Your in-game road trip is complete.",type:"arrival"}
 ];
+
+const vehicleDetails={
+ compact:{name:"Compact car",description:"A small car that is easy to maneuver through city streets."},
+ sedan:{name:"Family sedan",description:"A comfortable everyday car for neighborhood and highway travel."},
+ suv:{name:"SUV",description:"A taller vehicle with extra passenger and cargo space."},
+ pickup:{name:"Pickup truck",description:"A pickup truck with an open cargo bed."},
+ electric:{name:"Electric car",description:"An electric vehicle with quiet, smooth acceleration."}
+};
+const vehicleSelect=$("driving-vehicle");
+vehicleSelect.value=saved.drivingVehicle||"sedan";
+const updateVehicle=()=>{
+ const vehicle=vehicleDetails[vehicleSelect.value]||vehicleDetails.sedan;
+ saved.drivingVehicle=vehicleSelect.value;persist();
+ $("vehicle-description").textContent=vehicle.name+". "+vehicle.description+" Your choice is saved on this device.";
+};
+vehicleSelect.addEventListener("change",updateVehicle);
+updateVehicle();
+const previewVehicleSound=()=>{
+ const status=$("driving-sound-status");
+ if(!$("sound-toggle").checked||!$("sound-volume").valueAsNumber){
+  status.textContent="Game sounds are muted or volume is zero. Turn on sound effects to preview this optional sound.";
+  return;
+ }
+ const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+ if(!AudioContextClass){status.textContent="Vehicle sound preview is not supported by this browser. Written instructions remain available.";return;}
+ try{
+  const context=new AudioContextClass();
+  const oscillator=context.createOscillator();
+  const gain=context.createGain();
+  const now=context.currentTime;
+  oscillator.type="sawtooth";
+  oscillator.frequency.setValueAtTime(vehicleSelect.value==="electric"?110:75,now);
+  oscillator.frequency.exponentialRampToValueAtTime(vehicleSelect.value==="electric"?170:125,now+0.18);
+  gain.gain.setValueAtTime(0.0001,now);
+  gain.gain.exponentialRampToValueAtTime(0.035*($("sound-volume").valueAsNumber/100),now+0.04);
+  gain.gain.exponentialRampToValueAtTime(0.0001,now+0.32);
+  oscillator.connect(gain);gain.connect(context.destination);
+  oscillator.start(now);oscillator.stop(now+0.34);
+  oscillator.addEventListener("ended",()=>context.close(),{once:true});
+  status.textContent="Playing a short, original synthesized vehicle tone for "+vehicleDetails[vehicleSelect.value].name+". This is a prototype sound, not a field recording.";
+ }catch(_){status.textContent="Vehicle sound preview could not start. Written instructions remain available.";}
+};
+$("preview-driving-sound").addEventListener("click",previewVehicleSound);
+
 const currentTrip=()=>saved.drivingTrip&&typeof saved.drivingTrip==="object"?saved.drivingTrip:null;
 const renderDriving=()=>{
   const trip=currentTrip(), mode=$("travel-mode").value;
@@ -505,7 +549,7 @@ const renderDriving=()=>{
   if(!trip){$("driving-progress").textContent="No active trip."; $("advance-driving").disabled=true;$("take-side-street").disabled=true;$("miss-driving-turn").disabled=true;return;}
   const step=drivingRoute[Math.min(trip.step,drivingRoute.length-1)];
   $("driving-instruction").textContent=trip.complete?"Arrived: "+trip.destination+". Your trip progress is saved on this device.":(trip.detour?"Side-street detour: "+trip.detour+". Rejoin the main route when ready. ":"")+step.instruction;
-  $("driving-progress").textContent="Route progress: "+Math.min(trip.step+1,drivingRoute.length)+" of "+drivingRoute.length+". Current road: "+step.road+". Destination: "+trip.destination+".";
+  $("driving-progress").textContent="Route progress: "+Math.min(trip.step+1,drivingRoute.length)+" of "+drivingRoute.length+". Current road: "+step.road+". Vehicle: "+(vehicleDetails[trip.vehicle]||vehicleDetails.sedan).name+". Destination: "+trip.destination+".";
   $("advance-driving").disabled=trip.complete||(step.type==="exit"&&!trip.detour);
   $("take-exit").disabled=trip.complete||Boolean(trip.detour)||step.type!=="exit";
   $("take-side-street").disabled=trip.complete||Boolean(trip.detour);
@@ -514,7 +558,7 @@ const renderDriving=()=>{
 $("travel-mode").addEventListener("change",renderDriving);
 $("start-driving").addEventListener("click",()=>{
   const destination="Toronto, Ontario, Canada";
-  saved.drivingTrip={destination,step:0,complete:false,detour:""};
+  saved.drivingTrip={destination,step:0,complete:false,detour:"",vehicle:vehicleSelect.value};
   persist();renderDriving();
   $("driving-instruction").textContent="Trip started. "+drivingRoute[0].instruction;
 });
