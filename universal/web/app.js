@@ -794,8 +794,32 @@ const buildingAudio=(kind)=>{
 };
 const playBuildingSound=(kind)=>{buildingAudio(kind);};
 $("mall-preview-building-sound").addEventListener("click",()=>{
- ["elevator","escalator","stairs","door"].forEach((kind,index)=>setTimeout(()=>buildingAudio(kind),index*850));
- $("mall-sound-status").textContent="Previewing elevator, escalator, stairs, and entrance chime sounds when sound is enabled.";
+ if(!$("sound-toggle").checked||!$("sound-volume").valueAsNumber){
+  $("mall-sound-status").textContent="Building sounds are muted or volume is zero. Turn on Sound effects and raise the volume to hear the preview.";
+  return;
+ }
+ const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+ if(!AudioContextClass){$("mall-sound-status").textContent="Sound playback is not supported in this browser. Written travel instructions remain available.";return;}
+ try{
+  const context=new AudioContextClass(),base=context.currentTime,volume=$("sound-volume").valueAsNumber/100;
+  const sequence=[
+   {name:"elevator",offset:0,frequencies:[440,660,523],type:"sine"},
+   {name:"escalator",offset:0.9,frequencies:[95,145],type:"triangle"},
+   {name:"stairs",offset:1.8,frequencies:[170,125,170],type:"triangle"},
+   {name:"entrance chime",offset:2.7,frequencies:[520,740],type:"sine"}
+  ];
+  for(const item of sequence){
+   const osc=context.createOscillator(),gain=context.createGain(),start=base+item.offset;
+   osc.type=item.type;osc.frequency.setValueAtTime(item.frequencies[0],start);
+   item.frequencies.slice(1).forEach((frequency,index)=>osc.frequency.setValueAtTime(frequency,start+(index+1)*0.14));
+   gain.gain.setValueAtTime(0.0001,start);gain.gain.exponentialRampToValueAtTime(0.035*volume,start+0.04);gain.gain.exponentialRampToValueAtTime(0.0001,start+0.68);
+   osc.connect(gain);gain.connect(context.destination);osc.start(start);osc.stop(start+0.7);
+  }
+  const end=base+3.5;
+  const finish=()=>{$("mall-sound-status").textContent="Building sound preview complete: elevator, escalator, stairs, and entrance chime.";context.close();};
+  const timer=context.createOscillator();timer.connect(context.destination);timer.start(end);timer.stop(end+0.01);timer.addEventListener("ended",finish,{once:true});
+  $("mall-sound-status").textContent="Playing the building sound preview: elevator, escalator, stairs, and entrance chime.";
+ }catch(_){$("mall-sound-status").textContent="The building sound preview could not play. Written instructions remain available.";}
 });
 $("mall-travel-floor").addEventListener("click",()=>{
  const mall=mallRecord();if(!mall){$("mall-floor-status").textContent="Build or visit a mall first.";return;}
