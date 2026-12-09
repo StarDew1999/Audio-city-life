@@ -1,7 +1,7 @@
 {
-  "name": "Audio City Life",
-  "short_name": "Audio City Life",
-  "description": "A free, accessible world to explore, build, work, and play.",
+  "name": "Globe & Homestead",
+  "short_name": "Globe & Homestead",
+  "description": "A free, accessible life simulator. Create a character, build a home, work, explore, travel, and make your world your own.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
