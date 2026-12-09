@@ -7,11 +7,13 @@ test("a player can create, save, explore, and complete the starter delivery", as
 
   await page.getByRole("button", { name: "Begin character setup" }).click();
   await page.getByLabel("Character name").fill("Test Player");
+  await page.getByLabel("Choose your footwear").selectOption("boots");
   await page.getByLabel("Blind or low vision").check();
   await page.getByRole("button", { name: "Enter my neighborhood" }).click();
 
   await expect(page.getByRole("heading", { name: "Starter neighborhood" })).toBeFocused();
   await expect(page.locator("#player-summary")).toContainText("Test Player");
+  await expect(page.locator("#player-summary")).toContainText("Footwear: Work boots");
 
   await page.getByRole("button", { name: "Accept delivery job" }).click();
   await page.getByRole("button", { name: "Visit Corner Market" }).click();
@@ -29,6 +31,8 @@ test("a player can create, save, explore, and complete the starter delivery", as
   await page.getByRole("button", { name: "Continue saved character" }).click();
   await expect(page.getByText("Wallet: 25 game credits.")).toBeVisible();
   await expect(page.getByText("Delivery completed. You earned 25 game credits.")).toBeVisible();
+  await expect(page.locator("#player-summary")).toContainText("Footwear: Work boots");
+  await expect(page.locator("#character-footwear")).toHaveValue("boots");
 });
 
 test("accessibility preferences can be changed and persist after reload", async ({ page }) => {
