@@ -486,6 +486,73 @@ $("save-road-trip").addEventListener("click", () => {
 if (saved.savedRoadTrip) {
   $("road-trip-status").textContent = "Saved road trip: " + saved.savedRoadTrip + ". Highway corridor and border crossing are listed above.";
 }
+
+const drivingRoute = [
+  {road:"I-77 North",instruction:"From Charlotte, join Interstate 77 North. Continue toward the I-79 connection.",type:"highway"},
+  {road:"I-79 North",instruction:"Follow Interstate 79 North toward Erie, Pennsylvania.",type:"highway"},
+  {road:"I-90 East",instruction:"Join Interstate 90 East toward Buffalo, New York.",type:"highway"},
+  {road:"I-90 Exit 53 to I-190 North",instruction:"Take I-90 Exit 53 for Interstate 190 North toward downtown Buffalo and the Peace Bridge approach.",type:"exit"},
+  {road:"I-190 Exit 9",instruction:"Take I-190 Exit 9 for the Peace Bridge approach. Follow posted border-crossing signs.",type:"exit"},
+  {road:"Peace Bridge",instruction:"Cross the Peace Bridge into Fort Erie, Ontario, Canada. Border inspection requirements apply.",type:"border"},
+  {road:"Queen Elizabeth Way (QEW)",instruction:"Continue on the Queen Elizabeth Way toward the Greater Toronto Area.",type:"highway"},
+  {road:"Highway 403 and Gardiner Expressway",instruction:"Follow Highway 403 and the Gardiner Expressway toward Toronto. Use local signs for your final destination.",type:"highway"},
+  {road:"Toronto arrival",instruction:"You have arrived in Toronto, Ontario, Canada. Your in-game road trip is complete.",type:"arrival"}
+];
+const currentTrip=()=>saved.drivingTrip&&typeof saved.drivingTrip==="object"?saved.drivingTrip:null;
+const renderDriving=()=>{
+  const trip=currentTrip(), mode=$("travel-mode").value;
+  $("travel-mode-description").textContent=mode==="walking"?"Walking mode uses sidewalks, pedestrian paths, and marked crossings. It does not route the character through active traffic lanes.":"Driving mode: follow the Charlotte-to-Toronto route and make the indicated highway and exit choices.";
+  if(!trip){$("driving-progress").textContent="No active trip."; $("advance-driving").disabled=true;$("take-side-street").disabled=true;$("miss-driving-turn").disabled=true;return;}
+  const step=drivingRoute[Math.min(trip.step,drivingRoute.length-1)];
+  $("driving-instruction").textContent=trip.complete?"Arrived: "+trip.destination+". Your trip progress is saved on this device.":(trip.detour?"Side-street detour: "+trip.detour+". Rejoin the main route when ready. ":"")+step.instruction;
+  $("driving-progress").textContent="Route progress: "+Math.min(trip.step+1,drivingRoute.length)+" of "+drivingRoute.length+". Current road: "+step.road+". Destination: "+trip.destination+".";
+  $("advance-driving").disabled=trip.complete;
+  $("take-side-street").disabled=trip.complete||Boolean(trip.detour);
+  $("miss-driving-turn").disabled=trip.complete||trip.detour==="Recalculating after a missed turn";
+};
+$("travel-mode").addEventListener("change",renderDriving);
+$("start-driving").addEventListener("click",()=>{
+  const destination=$("driving-destination").value;
+  saved.drivingTrip={destination,step:0,complete:false,detour:""};
+  persist();renderDriving();
+  $("driving-instruction").textContent="Trip started. "+drivingRoute[0].instruction;
+});
+$("advance-driving").addEventListener("click",()=>{
+  const trip=currentTrip();if(!trip||trip.complete)return;
+  if(trip.detour){trip.detour="";persist();renderDriving();$("driving-instruction").textContent="You rejoined the main route. "+drivingRoute[trip.step].instruction;return;}
+  if(trip.step<drivingRoute.length-1)trip.step++;
+  if(trip.step===drivingRoute.length-1)trip.complete=true;
+  persist();renderDriving();
+});
+$("take-side-street").addEventListener("click",()=>{
+  const trip=currentTrip();if(!trip||trip.complete||trip.detour)return;
+  trip.detour="a local side street";persist();renderDriving();
+  $("driving-instruction").textContent="You turned onto a local side street. Follow the side-street prompt, then choose Continue along route to rejoin the main route. This is a simulated game detour, not a mapped real-world street.";
+});
+$("miss-driving-turn").addEventListener("click",()=>{
+  const trip=currentTrip();if(!trip||trip.complete)return;
+  trip.detour="Recalculating after a missed turn";persist();renderDriving();
+  $("driving-instruction").textContent="You missed the turn. The in-game navigator is recalculating a simplified route. Choose Continue along route to rejoin the next verified route segment.";
+});
+if(currentTrip())renderDriving();
+const walkingSteps=[
+  "Leave home and follow the sidewalk toward the neighborhood corner.",
+  "Reach the marked pedestrian crossing. Wait for the crossing signal before crossing.",
+  "Continue along the local side street sidewalk past the neighborhood homes.",
+  "Follow the pedestrian path to Community Plaza. Your neighborhood walk is complete."
+];
+let walkingStep=-1;
+$("start-walking").addEventListener("click",()=>{
+  walkingStep=0;$("next-walking-step").disabled=false;
+  $("walking-instruction").textContent=walkingSteps[walkingStep];
+});
+$("next-walking-step").addEventListener("click",()=>{
+  if(walkingStep<0)return;
+  walkingStep=Math.min(walkingStep+1,walkingSteps.length-1);
+  $("walking-instruction").textContent=walkingSteps[walkingStep];
+  if(walkingStep===walkingSteps.length-1){$("next-walking-step").disabled=true;$("walking-instruction").textContent+=" Walk complete.";}
+});
+
 document.querySelectorAll("[data-location]").forEach((button) => {
   button.addEventListener("click", () => {
     const place = button.dataset.location;
