@@ -280,3 +280,20 @@ test("interactive driving supports highway steps, exits, side streets, missed tu
   await expect(page.locator("#walking-instruction")).toContainText("pedestrian crossing");
   await expect(page.getByRole("heading", { name: "Real-world airport directory" })).toBeVisible();
 });
+
+
+test("walking route completes and real airport directory names the supported airports", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Begin character setup" }).click();
+  await page.getByLabel("Character name").fill("Walking Explorer");
+  await page.getByRole("button", { name: "Enter my neighborhood" }).click();
+  await page.getByRole("button", { name: "Start neighborhood walk" }).click();
+  await page.getByRole("button", { name: "Walk to the next place" }).click();
+  await page.getByRole("button", { name: "Walk to the next place" }).click();
+  await page.getByRole("button", { name: "Walk to the next place" }).click();
+  await expect(page.locator("#walking-instruction")).toContainText("Walk complete");
+  await expect(page.locator("#airport-directory")).toContainText("Charlotte Douglas International Airport (CLT)");
+  await expect(page.locator("#airport-directory")).toContainText("Raleigh-Durham International Airport (RDU)");
+  await expect(page.locator("#airport-directory")).toContainText("Buffalo Niagara International Airport (BUF)");
+  await expect(page.locator("#airport-directory")).toContainText("Toronto Pearson International Airport (YYZ)");
+});
