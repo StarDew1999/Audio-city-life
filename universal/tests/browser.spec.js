@@ -326,7 +326,8 @@ test("airport journey simulator saves check-in, security, boarding, and arrival 
   await expect(page.locator("#airport-status")).toContainText("security screening");
   await page.reload();
   await page.getByRole("button", { name: "Continue saved character" }).click();
-  await expect(page.locator("#airport-status")).toContainText("Security screening complete");
+  await expect(page.locator("#airport-status")).toContainText("security screening area");
+  await page.getByRole("button", { name: "Continue airport journey" }).click();
   await page.getByRole("button", { name: "Continue airport journey" }).click();
   await page.getByRole("button", { name: "Continue airport journey" }).click();
   await page.getByRole("button", { name: "Continue airport journey" }).click();
