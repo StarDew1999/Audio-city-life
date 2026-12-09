@@ -478,6 +478,14 @@ $("save-travel-destination").addEventListener("click", () => {
   persist();
   $("travel-directory-status").textContent = "Your destination is saved: " + destination + ". This is a directory selection only; playable travel and route guidance are still being built.";
 });
+$("save-road-trip").addEventListener("click", () => {
+  saved.savedRoadTrip = "Charlotte, North Carolina, United States → Toronto, Ontario, Canada";
+  persist();
+  $("road-trip-status").textContent = "Saved road trip: Charlotte, North Carolina, United States to Toronto, Ontario, Canada. Highway corridor and border crossing are listed above.";
+});
+if (saved.savedRoadTrip) {
+  $("road-trip-status").textContent = "Saved road trip: " + saved.savedRoadTrip + ". Highway corridor and border crossing are listed above.";
+}
 document.querySelectorAll("[data-location]").forEach((button) => {
   button.addEventListener("click", () => {
     const place = button.dataset.location;
