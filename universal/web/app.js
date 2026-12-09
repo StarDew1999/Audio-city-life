@@ -672,6 +672,49 @@ $("next-walking-step").addEventListener("click",()=>{
   if(walkingStep===walkingSteps.length-1){$("next-walking-step").disabled=true;$("walking-instruction").textContent+=" Walk complete.";}
 });
 
+
+const petStore=()=>{if(!Array.isArray(saved.pets))saved.pets=[];return saved.pets;};
+const selectedPet=()=>petStore().find(p=>p.id===$("pet-select").value)||petStore()[0]||null;
+const renderPets=()=>{
+ const pets=petStore(),atCenter=saved.lastLocation==="Animal Welcome Center";
+ $("adopt-pet").disabled=!atCenter||pets.length>=3;
+ $("pet-adoption-status").textContent=pets.length>=3?"You have adopted the maximum of three companions in this browser test.":atCenter?"Choose a companion and adopt them here. Adoption is free.":"Visit the Animal Welcome Center to adopt a companion.";
+ const select=$("pet-select"),previous=select.value;
+ select.replaceChildren();
+ if(!pets.length){select.add(new Option("No companion adopted yet",""));select.disabled=true;}
+ else{pets.forEach(p=>select.add(new Option(p.name+" the "+p.species,p.id)));select.disabled=false;if(pets.some(p=>p.id===previous))select.value=previous;}
+ const pet=selectedPet();
+ ["feed-pet","water-pet","play-pet"].forEach(id=>$(id).disabled=!pet);
+ const list=$("pet-list");list.replaceChildren();
+ if(!pets.length){const li=document.createElement("li");li.textContent="No companions adopted yet.";list.append(li);}
+ pets.forEach(p=>{const li=document.createElement("li");li.textContent=p.name+" the "+p.species+". Food: "+p.food+" percent. Water: "+p.water+" percent. Happiness: "+p.happiness+" percent.";list.append(li);});
+ $("pet-needs-status").textContent=pet?"Care for "+pet.name+". Food: "+pet.food+" percent. Water: "+pet.water+" percent. Happiness: "+pet.happiness+" percent.":"Your companion's care information will appear here after adoption.";
+};
+$("adopt-pet").addEventListener("click",()=>{
+ if(saved.lastLocation!=="Animal Welcome Center"||petStore().length>=3)return;
+ const species=$("pet-choice").value;
+ const defaults={dog:"Buddy",cat:"Mittens",rabbit:"Clover"};
+ const entered=$("pet-name").value.trim().replace(/[<>]/g,"").slice(0,24);
+ const name=entered||defaults[species]||"Friend";
+ const pet={id:"pet-"+Date.now()+"-"+petStore().length,species,name,food:100,water:100,happiness:75};
+ petStore().push(pet);persist();renderPets();
+ $("pet-care-status").textContent=name+" has joined your family. Adoption is free. Visit home to care for your companion.";
+ $("pet-adoption-status").textContent="You adopted "+name+" the "+species+". Welcome home!";
+ $("pet-name").value="";
+});
+$("pet-select").addEventListener("change",renderPets);
+const careForPet=(kind)=>{
+ const pet=selectedPet();if(!pet)return;
+ if(kind==="food"){pet.food=Math.min(100,pet.food+25);$("pet-care-status").textContent="You gave "+pet.name+" a meal. Food level: "+pet.food+" percent.";}
+ if(kind==="water"){pet.water=Math.min(100,pet.water+30);$("pet-care-status").textContent="You gave "+pet.name+" fresh water. Water level: "+pet.water+" percent.";}
+ if(kind==="play"){pet.happiness=Math.min(100,pet.happiness+25);$("pet-care-status").textContent="You played together with "+pet.name+". Happiness: "+pet.happiness+" percent.";}
+ persist();renderPets();
+};
+$("feed-pet").addEventListener("click",()=>careForPet("food"));
+$("water-pet").addEventListener("click",()=>careForPet("water"));
+$("play-pet").addEventListener("click",()=>careForPet("play"));
+renderPets();
+
 document.querySelectorAll("[data-location]").forEach((button) => {
   button.addEventListener("click", () => {
     const place = button.dataset.location;
@@ -682,6 +725,7 @@ document.querySelectorAll("[data-location]").forEach((button) => {
     updateJobUI();
     updateHomeUI();
     updateMarketUI();
+    renderPets();
   });
 });
 $("return-home").addEventListener("click", () => {
@@ -691,6 +735,7 @@ $("return-home").addEventListener("click", () => {
   updateJobUI();
   updateHomeUI();
   updateMarketUI();
+  renderPets();
 });
 $("large-text").addEventListener("change", () => {
   root.classList.toggle("large-text", $("large-text").checked);
