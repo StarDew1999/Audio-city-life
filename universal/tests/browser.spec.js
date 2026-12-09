@@ -210,3 +210,21 @@ await page.getByRole("button",{name:"Pay and complete purchase"}).click();await 
 await expect(page.getByText("Wallet: 8 game credits.")).toBeVisible();await expect(page.locator("#market-owned-list")).toContainText("Orchard Fresh Apples, quantity 1");await expect(page.locator("#market-owned-list")).toContainText("Farmhouse Whole Milk, quantity 1");
 await page.reload();await page.getByRole("button",{name:"Continue saved character"}).click();await expect(page.getByText("Wallet: 8 game credits.")).toBeVisible();await expect(page.locator("#market-owned-list")).toContainText("Orchard Fresh Apples, quantity 1");await expect(page.locator("#market-owned-list")).toContainText("Farmhouse Whole Milk, quantity 1");
 });
+
+
+test("real-world travel directory saves a destination accessibly", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Begin character setup" }).click();
+  await page.getByLabel("Character name").fill("Travel Directory Tester");
+  await page.getByRole("button", { name: "Enter my neighborhood" }).click();
+
+  await expect(page.getByRole("heading", { name: "Real-world travel directory" })).toBeVisible();
+  await page.getByLabel("Choose a city to explore").selectOption("Raleigh, North Carolina, United States");
+  await page.getByRole("button", { name: "Save selected destination" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Your destination is saved: Raleigh" })).toBeVisible();
+
+  await page.reload();
+  await page.getByRole("button", { name: "Continue saved character" }).click();
+  await expect(page.getByLabel("Choose a city to explore")).toHaveValue("Raleigh, North Carolina, United States");
+  await expect(page.locator("#travel-directory-status")).toContainText("Travel is not active yet");
+});
