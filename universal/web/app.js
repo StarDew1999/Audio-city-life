@@ -1,12 +1,14 @@
 (() => {
 "use strict";
 const $ = (id) => document.getElementById(id);
-const STORAGE_KEY = "audio-city-life-browser-test-v1";
+const STORAGE_KEY = "globe-and-homestead-browser-test-v1";
+const LEGACY_STORAGE_KEY = "audio-city-life-browser-test-v1";
 const root = document.documentElement;
 const setup = $("character-setup"), game = $("game");
 let saved = {};
 try {
-  saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") || {};
+  saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY) || "{}") || {};
+  if (!localStorage.getItem(STORAGE_KEY) && localStorage.getItem(LEGACY_STORAGE_KEY)) localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
 } catch (_) {
   saved = {};
 }
@@ -28,7 +30,7 @@ const focusNotificationDestination = () => {
   destination.focus({ preventScroll: false });
   const heading = destination.closest("section")?.querySelector("h1,h2,h3");
   if (heading && heading !== destination) {
-    $("notification-summary").textContent = "Opened the part of Audio City Life that needs your attention: " + heading.textContent + ".";
+    $("notification-summary").textContent = "Opened the part of Globe & Homestead that needs your attention: " + heading.textContent + ".";
   }
 };
 window.addEventListener("hashchange", focusNotificationDestination);
