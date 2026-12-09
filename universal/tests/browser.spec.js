@@ -256,7 +256,10 @@ test("interactive driving supports highway steps, exits, side streets, missed tu
   await page.getByRole("button", { name: "Begin character setup" }).click();
   await page.getByLabel("Character name").fill("Road Trip Player");
   await page.getByRole("button", { name: "Enter my neighborhood" }).click();
+  await page.getByLabel("Choose your vehicle").selectOption("suv");
+  await expect(page.locator("#vehicle-description")).toContainText("SUV");
   await page.getByRole("button", { name: "Start interactive trip" }).click();
+  await expect(page.locator("#driving-progress")).toContainText("Vehicle: SUV");
   await expect(page.locator("#driving-instruction")).toContainText("Interstate 77 North");
   await page.getByRole("button", { name: "Continue along route" }).click();
   await expect(page.locator("#driving-progress")).toContainText("I-79 North");
@@ -271,6 +274,7 @@ test("interactive driving supports highway steps, exits, side streets, missed tu
   await page.reload();
   await page.getByRole("button", { name: "Continue saved character" }).click();
   await expect(page.locator("#driving-progress")).toContainText("I-79 North");
+  await expect(page.locator("#vehicle-description")).toContainText("SUV");
   await page.getByRole("button", { name: "Continue along route" }).click();
   await expect(page.locator("#driving-progress")).toContainText("I-90 East");
   await page.getByRole("button", { name: "Continue along route" }).click();
