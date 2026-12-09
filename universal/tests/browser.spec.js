@@ -347,3 +347,38 @@ test("vehicle sound preview respects the player's sound-off setting", async ({ p
   await page.getByRole("button", { name: "Preview vehicle sound" }).click();
   await expect(page.locator("#driving-sound-status")).not.toHaveText("Vehicle sound preview is optional and never replaces written navigation.");
 });
+
+test("spoken navigation is optional, reads the current instruction, and can be stopped", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__spokenNavigation = { spoken: [], cancelCount: 0 };
+    Object.defineProperty(window, "speechSynthesis", {
+      configurable: true,
+      value: {
+        speak(utterance) {
+          window.__spokenNavigation.spoken.push(utterance.text);
+          if (utterance.onstart) utterance.onstart();
+        },
+        cancel() { window.__spokenNavigation.cancelCount += 1; }
+      }
+    });
+    window.SpeechSynthesisUtterance = function (text) { this.text = text; };
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Begin character setup" }).click();
+  await page.getByLabel("Character name").fill("Spoken Navigation Tester");
+  await page.getByRole("button", { name: "Enter my neighborhood" }).click();
+  await expect(page.getByRole("button", { name: "Speak current navigation instruction" })).toBeDisabled();
+  await page.getByRole("button", { name: "Start interactive trip" }).click();
+  await expect(page.getByRole("button", { name: "Speak current navigation instruction" })).toBeEnabled();
+  const writtenInstruction = await page.locator("#driving-instruction").textContent();
+  await page.getByRole("button", { name: "Speak current navigation instruction" }).click();
+  await expect(page.locator("#navigation-speech-status")).toContainText("Speaking the current navigation instruction");
+  const spoken = await page.evaluate(() => window.__spokenNavigation.spoken);
+  expect(spoken).toHaveLength(1);
+  expect(spoken[0]).toContain("Interstate 77 North");
+  await page.getByRole("button", { name: "Stop spoken instruction" }).click();
+  await expect(page.locator("#navigation-speech-status")).toContainText("Spoken navigation stopped");
+  await expect(page.locator("#driving-instruction")).toHaveText(writtenInstruction);
+  const cancelCount = await page.evaluate(() => window.__spokenNavigation.cancelCount);
+  expect(cancelCount).toBeGreaterThanOrEqual(2);
+});
