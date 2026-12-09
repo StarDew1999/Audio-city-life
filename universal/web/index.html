@@ -136,6 +136,48 @@
 <p id="road-trip-status" class="status" role="status" aria-live="polite">Charlotte to Toronto road-trip preview is available. It does not control a vehicle or provide live directions.</p>
 <button id="save-road-trip" type="button">Save Charlotte to Toronto road trip</button>
 </div>
+
+<div class="location" id="interactive-driving" aria-labelledby="driving-heading">
+<h3 id="driving-heading">Interactive GPS-style driving</h3>
+<p>This is an in-game driving simulator. It follows a saved route step by step, announces turns and verified exits, and lets you take a side street or miss a turn. It does not use your phone's live GPS or control a real vehicle. Follow real-world road signs and official navigation when driving outside the game.</p>
+<div class="field">
+<label for="travel-mode">Choose how your character travels</label>
+<select id="travel-mode"><option value="driving">Drive on roads</option><option value="walking">Walk on sidewalks and pedestrian paths</option></select>
+</div>
+<p id="travel-mode-description">Driving mode: follow the Charlotte-to-Toronto route and make the indicated highway and exit choices.</p>
+<div class="field">
+<label for="driving-destination">Driving destination</label>
+<select id="driving-destination"><option value="Toronto, Ontario, Canada">Toronto, Ontario, Canada</option><option value="Buffalo, New York, United States">Buffalo, New York, United States</option><option value="Niagara Falls, Ontario, Canada">Niagara Falls, Ontario, Canada</option></select>
+</div>
+<button id="start-driving" type="button">Start interactive trip</button>
+<p id="driving-instruction" class="status" role="status" aria-live="polite">Your route is ready. Start a trip to hear the first navigation instruction.</p>
+<p id="driving-progress" class="status" aria-live="polite">No active trip.</p>
+<div class="location-list">
+<button id="advance-driving" type="button" disabled>Continue along route</button>
+<button id="take-side-street" type="button" disabled>Take a side street</button>
+<button id="miss-driving-turn" type="button" disabled>Miss this turn / exit</button>
+</div>
+<p id="driving-accessibility-note">Navigation instructions are also shown as text and announced to screen readers. A future map view will be supplementary, never the only way to navigate.</p>
+</div>
+<div class="location" id="walking-neighborhood" aria-labelledby="walking-heading">
+<h3 id="walking-heading">Walking streets and side paths</h3>
+<p>Explore a small neighborhood walking route with sidewalks, crossings, and side streets. The character walks on pedestrian paths and uses designated crossings rather than walking in active vehicle lanes.</p>
+<button id="start-walking" type="button">Start neighborhood walk</button>
+<button id="next-walking-step" type="button" disabled>Walk to the next place</button>
+<p id="walking-instruction" class="status" role="status" aria-live="polite">Your neighborhood walk is ready.</p>
+</div>
+<div class="location" id="airport-directory" aria-labelledby="airport-heading">
+<h3 id="airport-heading">Real-world airport directory</h3>
+<p>These are factual airport destinations. Flights, gates, check-in, boarding, and airline operations are not implemented yet. Airline brands and services will use original fictional identities unless separately licensed.</p>
+<ul>
+<li>Charlotte Douglas International Airport (CLT) — Charlotte, North Carolina, United States.</li>
+<li>Raleigh-Durham International Airport (RDU) — Morrisville, North Carolina, United States.</li>
+<li>Buffalo Niagara International Airport (BUF) — Cheektowaga, New York, United States.</li>
+<li>Toronto Pearson International Airport (YYZ) — Mississauga, Ontario, Canada.</li>
+</ul>
+<p id="airport-status" class="status" role="status" aria-live="polite">Choose an airport destination from the travel directory in a future travel update.</p>
+</div>
+
 </section>
 <div class="panel" id="market-panel" aria-labelledby="market-heading">
 <h2 id="market-heading">FreshWay Market shopping</h2>
