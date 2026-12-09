@@ -145,6 +145,19 @@
 <select id="travel-mode"><option value="driving">Drive on roads</option><option value="walking">Walk on sidewalks and pedestrian paths</option></select>
 </div>
 <p id="travel-mode-description">Driving mode: follow the Charlotte-to-Toronto route and make the indicated highway and exit choices.</p>
+<div class="field">
+<label for="driving-vehicle">Choose your vehicle</label>
+<select id="driving-vehicle">
+<option value="compact">Compact car</option>
+<option value="sedan">Family sedan</option>
+<option value="suv">SUV</option>
+<option value="pickup">Pickup truck</option>
+<option value="electric">Electric car</option>
+</select>
+</div>
+<p id="vehicle-description" class="status">Choose a vehicle for your road trip. Vehicle choice is saved on this device.</p>
+<button id="preview-driving-sound" type="button">Preview vehicle sound</button>
+<p id="driving-sound-status" class="status" role="status" aria-live="polite">Vehicle sound preview is optional and never replaces written navigation.</p>
 <button id="start-driving" type="button">Start interactive trip</button>
 <p id="driving-instruction" class="status" role="status" aria-live="polite">Your route is ready. Start a trip to hear the first navigation instruction.</p>
 <p id="driving-progress" class="status" aria-live="polite">No active trip.</p>
