@@ -114,20 +114,20 @@
 <label for="travel-destination">Choose a city to explore</label>
 <select id="travel-destination">
 <option value="">Choose a destination</option>
-<optgroup label="United States — North Carolina">
+<optgroup label="United States — North Carolina">\n<option value="Greensboro, North Carolina, United States">Greensboro</option>\n<option value="Winston-Salem, North Carolina, United States">Winston-Salem</option>\n<option value="Statesville, North Carolina, United States">Statesville</option>\n<option value="Hickory, North Carolina, United States">Hickory</option>\n<option value="Boone, North Carolina, United States">Boone</option>
 <option value="Raleigh, North Carolina, United States">Raleigh</option>
 <option value="Durham, North Carolina, United States">Durham</option>
 <option value="Charlotte, North Carolina, United States">Charlotte</option>
 <option value="Asheville, North Carolina, United States">Asheville</option>
 <option value="Wilmington, North Carolina, United States">Wilmington</option>
 </optgroup>
-<optgroup label="United States — South Carolina">
+<optgroup label="United States — South Carolina">\n<option value="Spartanburg, South Carolina, United States">Spartanburg</option>\n<option value="Myrtle Beach, South Carolina, United States">Myrtle Beach</option>
 <option value="Columbia, South Carolina, United States">Columbia</option>
 <option value="Charleston, South Carolina, United States">Charleston</option>
 <option value="Greenville, South Carolina, United States">Greenville</option>
 </optgroup>
-<optgroup label="Canada — Ontario">
-<option value="Toronto, Ontario, Canada">Toronto</option>
+<optgroup label="United States — Virginia">\n<option value="Wytheville, Virginia, United States">Wytheville</option>\n<option value="Roanoke, Virginia, United States">Roanoke</option>\n</optgroup>\n<optgroup label="United States — West Virginia">\n<option value="Beckley, West Virginia, United States">Beckley</option>\n<option value="Charleston, West Virginia, United States">Charleston</option>\n</optgroup>\n<optgroup label="United States — Pennsylvania">\n<option value="Erie, Pennsylvania, United States">Erie</option>\n<option value="Pittsburgh, Pennsylvania, United States">Pittsburgh</option>\n</optgroup>\n<optgroup label="United States — New York">\n<option value="Buffalo, New York, United States">Buffalo</option>\n</optgroup>\n<optgroup label="Canada — Ontario">
+<option value="Fort Erie, Ontario, Canada">Fort Erie</option>\n<option value="Hamilton, Ontario, Canada">Hamilton</option>\n<option value="Oakville, Ontario, Canada">Oakville</option>\n<option value="Toronto, Ontario, Canada">Toronto</option>
 <option value="Mississauga, Ontario, Canada">Mississauga</option>
 <option value="Burlington, Ontario, Canada">Burlington</option>
 <option value="St. Catharines, Ontario, Canada">St. Catharines</option>
@@ -233,6 +233,50 @@
 </div>
 
 </section>
+
+<section class="panel" id="shopping-districts" aria-labelledby="shopping-districts-heading">
+<h2 id="shopping-districts-heading">Malls, shopping districts, and player businesses</h2>
+<p>These original fictional shopping destinations are placed in real cities. They are game locations, not claims about real malls. Visit a ready-made mall or create your own mall in a supported city.</p>
+<div class="location-list" id="prebuilt-mall-list" aria-label="Ready-made fictional malls">
+<div class="location"><h3>Queen City Commons</h3><p>Charlotte, North Carolina, United States. A large indoor mall with fashion, food, electronics, books, and family entertainment.</p><button type="button" data-mall-visit="Queen City Commons">Visit Queen City Commons</button></div>
+<div class="location"><h3>Triangle Galleria</h3><p>Raleigh, North Carolina, United States. A modern shopping center with home goods, clothing, cafés, and technology stores.</p><button type="button" data-mall-visit="Triangle Galleria">Visit Triangle Galleria</button></div>
+<div class="location"><h3>Harborlight Centre</h3><p>Charleston, South Carolina, United States. A waterfront-inspired shopping district with restaurants, local shops, and outdoor spaces.</p><button type="button" data-mall-visit="Harborlight Centre">Visit Harborlight Centre</button></div>
+<div class="location"><h3>Niagara Market Hall</h3><p>Niagara Falls, Ontario, Canada. A family shopping and entertainment centre with cafés, gifts, and indoor activities.</p><button type="button" data-mall-visit="Niagara Market Hall">Visit Niagara Market Hall</button></div>
+<div class="location"><h3>Lakefront Centre</h3><p>Toronto, Ontario, Canada. A city shopping centre with fashion, home design, food, and entertainment.</p><button type="button" data-mall-visit="Lakefront Centre">Visit Lakefront Centre</button></div>
+</div>
+<h3>Build your own mall</h3>
+<p>Choose a real city from the supported directory, give your mall an original name, and add fictional stores. Your mall is saved on this device in this browser prototype.</p>
+<div class="field"><label for="player-mall-city">Choose your mall's city</label><select id="player-mall-city">
+<option value="">Choose a supported city</option>
+<option>Charlotte, North Carolina, United States</option><option>Raleigh, North Carolina, United States</option><option>Greensboro, North Carolina, United States</option><option>Wilmington, North Carolina, United States</option>
+<option>Charleston, South Carolina, United States</option><option>Columbia, South Carolina, United States</option><option>Greenville, South Carolina, United States</option>
+<option>Roanoke, Virginia, United States</option><option>Wytheville, Virginia, United States</option><option>Charleston, West Virginia, United States</option><option>Beckley, West Virginia, United States</option>
+<option>Erie, Pennsylvania, United States</option><option>Pittsburgh, Pennsylvania, United States</option><option>Buffalo, New York, United States</option>
+<option>Fort Erie, Ontario, Canada</option><option>Niagara Falls, Ontario, Canada</option><option>St. Catharines, Ontario, Canada</option><option>Burlington, Ontario, Canada</option><option>Hamilton, Ontario, Canada</option><option>Toronto, Ontario, Canada</option><option>Mississauga, Ontario, Canada</option>
+</select></div>
+<div class="field"><label for="player-mall-name">Name your mall</label><input id="player-mall-name" maxlength="40" placeholder="Enter an original mall name"></div>
+<button id="build-player-mall" type="button">Build my mall</button>
+<p id="player-mall-status" class="status" role="status" aria-live="polite">You have not built a mall yet.</p>
+<div id="player-mall-management" hidden>
+<h3 id="player-mall-title">Your mall</h3>
+<div class="field"><label for="mall-store-type">Choose a store to add</label><select id="mall-store-type">
+<option value="fashion">Fashion and clothing — Northline Outfitters</option>
+<option value="home">Home furnishings — BrightNest Home</option>
+<option value="electronics">Electronics — Pixel Harbor</option>
+<option value="cafe">Coffee shop — Copper Kettle Café</option>
+<option value="books">Books and gifts — PageTurn Books</option>
+<option value="sports">Sports and outdoor — Trailmark Sports</option>
+<option value="beauty">Beauty and personal care — Petal & Pine</option>
+<option value="toys">Toys and games — PlayForge</option>
+<option value="food">Food market — FreshWay Market</option>
+<option value="pets">Pet supplies — Paws & Whiskers</option>
+</select></div>
+<button id="add-mall-store" type="button">Add this store to my mall</button>
+<h4>Stores in your mall</h4><ul id="player-mall-stores" aria-label="Stores in your mall"><li>No stores added yet.</li></ul>
+<button id="visit-player-mall" type="button">Visit my mall</button>
+</div>
+</section>
+
 <div class="panel" id="market-panel" aria-labelledby="market-heading">
 <h2 id="market-heading">FreshWay Market shopping</h2>
 <p>Browse original Globe & Homestead products. Add items to your basket, review the total, and check out using earned game credits. Shopping is available while visiting FreshWay Market.</p>
