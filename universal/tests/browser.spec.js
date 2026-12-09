@@ -411,3 +411,25 @@ test("players can adopt a companion and care for the pet with progress saved on 
   await expect(page.locator("#pet-list")).toContainText("Clover the rabbit");
   await expect(page.locator("#pet-list")).toContainText("Happiness: 100 percent");
 });
+
+
+test("migrates an existing Audio City Life save into Globe & Homestead storage", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    localStorage.setItem("audio-city-life-browser-test-v1", JSON.stringify({
+      profile: {
+        name: "Legacy Player",
+        style: "adventurer",
+        home: "cozy",
+        footwear: "sneakers",
+        accessNeeds: []
+      },
+      lastLocation: "your home"
+    }));
+  });
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Continue saved character" })).toBeVisible();
+  await expect(page.locator("#saved-profile-status")).toContainText("A character is saved on this device");
+  const migrated = await page.evaluate(() => localStorage.getItem("globe-and-homestead-browser-test-v1"));
+  expect(migrated).toContain("Legacy Player");
+});
