@@ -21,6 +21,7 @@ if (saved.profile) {
   $("player-name").value = saved.profile.name || "";
   $("character-style").value = saved.profile.style || "adventurer";
   $("starter-home").value = saved.profile.home || "cozy";
+  $("character-footwear").value = saved.profile.footwear || "sneakers";
   (saved.profile.accessNeeds || []).forEach((need) => {
     const option = Array.from(document.querySelectorAll('input[name="character-access"]')).find((item) => item.value === need);
     if (option) option.checked = true;
@@ -139,7 +140,9 @@ const updateHomeUI = () => {
 };
 const enterGame = (profile, announce) => {
   const accessSummary = profile.accessNeeds && profile.accessNeeds.length ? " · Access needs: " + profile.accessNeeds.join(", ") : "";
-  $("player-summary").textContent = profile.name + " · " + profile.styleLabel + " · Home: " + profile.homeLabel + accessSummary;
+  const footwearLabels = { sneakers: "Everyday sneakers", boots: "Work boots", "high-heels": "High heels", "dress-shoes": "Dress shoes", barefoot: "Barefoot" };
+  const footwearLabel = footwearLabels[profile.footwear] || footwearLabels.sneakers;
+  $("player-summary").textContent = profile.name + " · " + profile.styleLabel + " · Home: " + profile.homeLabel + " · Footwear: " + footwearLabel + accessSummary;
   setup.hidden = true;
   $("welcome").hidden = true;
   game.hidden = false;
@@ -170,6 +173,7 @@ $("enter-world").addEventListener("click", () => {
     name,
     style: $("character-style").value,
     home: $("starter-home").value,
+    footwear: $("character-footwear").value,
     styleLabel: styleOption.textContent,
     homeLabel: homeOption.textContent,
     accessNeeds: Array.from(document.querySelectorAll('input[name="character-access"]:checked')).map((item) => item.value)
