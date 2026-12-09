@@ -90,6 +90,30 @@
 <p id="location-status" class="status" role="status" aria-live="polite">You are at your home. Choose a place to visit.</p>
 <button id="return-home" type="button">Return to my home</button>
 </div>
+<section class="panel" id="travel-directory" aria-labelledby="travel-heading">
+<h2 id="travel-heading">Real-world travel directory</h2>
+<p>This first directory uses real country, state, and city names. Choosing a destination records your interest; it does not yet transport your character, calculate roads, or book travel. More places will be added in tested stages.</p>
+<div class="field">
+<label for="travel-destination">Choose a city to explore</label>
+<select id="travel-destination">
+<option value="">Choose a destination</option>
+<optgroup label="United States — North Carolina">
+<option value="Raleigh, North Carolina, United States">Raleigh</option>
+<option value="Durham, North Carolina, United States">Durham</option>
+<option value="Charlotte, North Carolina, United States">Charlotte</option>
+<option value="Asheville, North Carolina, United States">Asheville</option>
+<option value="Wilmington, North Carolina, United States">Wilmington</option>
+</optgroup>
+<optgroup label="United States — South Carolina">
+<option value="Columbia, South Carolina, United States">Columbia</option>
+<option value="Charleston, South Carolina, United States">Charleston</option>
+<option value="Greenville, South Carolina, United States">Greenville</option>
+</optgroup>
+</select>
+</div>
+<button id="save-travel-destination" type="button">Save selected destination</button>
+<p id="travel-directory-status" class="status" role="status" aria-live="polite">No travel destination selected yet.</p>
+</section>
 <div class="panel" id="market-panel" aria-labelledby="market-heading">
 <h2 id="market-heading">FreshWay Market shopping</h2>
 <p>Browse original Audio City Life products. Add items to your basket, review the total, and check out using earned game credits. Shopping is available while visiting FreshWay Market.</p>
