@@ -60,6 +60,7 @@ const playSound = (name, testMode = false) => {
   let context;
   try {
     context = new AudioContextClass();
+    if (context.state === "suspended") context.resume().catch(() => {});
     const now = context.currentTime;
     const master = context.createGain();
     master.gain.value = $("sound-volume").valueAsNumber / 100 * 0.42;
@@ -187,6 +188,8 @@ const playNotificationTone = () => {
   }
   try {
     const context = new AudioContextClass();
+    if (context.state === "suspended") context.resume().catch(() => {});
+    if (context.state === "suspended") context.resume().catch(() => {});
     const volume = (prefs.volume || 60) / 100 * 0.12;
     const patterns = {
       bell: [{ f: 880, t: 0, d: 0.42 }, { f: 1175, t: 0.08, d: 0.5 }],
@@ -561,6 +564,7 @@ const previewVehicleSound=()=>{
  if(!AudioContextClass){status.textContent="Vehicle sound preview is not supported by this browser. Written instructions remain available.";return;}
  try{
   const context=new AudioContextClass();
+  if(context.state==="suspended")context.resume().catch(()=>{});
   const oscillator=context.createOscillator();
   const gain=context.createGain();
   const now=context.currentTime;
@@ -897,7 +901,9 @@ const buildingAudio=(kind)=>{
  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
  if(!AudioContextClass){$("mall-sound-status").textContent="Sound playback is not supported in this browser. Written travel instructions remain available.";return false;}
  try{
-  const context=new AudioContextClass(),now=context.currentTime,gain=context.createGain(),osc=context.createOscillator();
+  const context=new AudioContextClass();
+  if(context.state==="suspended")context.resume().catch(()=>{});
+  const now=context.currentTime,gain=context.createGain(),osc=context.createOscillator();
   const volume=$("sound-volume").valueAsNumber/100;
   gain.gain.setValueAtTime(0.0001,now);gain.gain.exponentialRampToValueAtTime(0.035*volume,now+0.035);gain.gain.exponentialRampToValueAtTime(0.0001,now+0.7);
   osc.connect(gain);gain.connect(context.destination);
@@ -919,7 +925,9 @@ $("mall-preview-building-sound").addEventListener("click",()=>{
  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
  if(!AudioContextClass){$("mall-sound-status").textContent="Sound playback is not supported in this browser. Written travel instructions remain available.";return;}
  try{
-  const context=new AudioContextClass(),base=context.currentTime,volume=$("sound-volume").valueAsNumber/100;
+  const context=new AudioContextClass();
+  if(context.state==="suspended")context.resume().catch(()=>{});
+  const base=context.currentTime,volume=$("sound-volume").valueAsNumber/100;
   const sequence=[
    {name:"elevator",offset:0,frequencies:[440,660,523],type:"sine"},
    {name:"escalator",offset:0.9,frequencies:[95,145],type:"triangle"},
