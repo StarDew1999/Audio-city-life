@@ -736,7 +736,7 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 if (drivingMotion.speed > 0 && currentTrip() && !currentTrip().complete) startMotionLoop();
-renderDrivingMotion();
+if (currentTrip()) renderDriving(); else renderDrivingMotion();
 
 const airports={
  CLT:"Charlotte Douglas International Airport",
