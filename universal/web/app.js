@@ -654,6 +654,90 @@ $("miss-driving-turn").addEventListener("click",()=>{
 if(currentTrip())renderDriving();
 refreshNavigationSpeechControl();
 
+// Accessible driving-motion prototype. Speed, lane selection, and distance are
+// simulated locally; this deliberately does not claim to be a 3D physics engine
+// or a source of real-world navigation.
+const motionDefaults = { speed: 0, lane: 1, distance: 0 };
+let drivingMotion = { ...motionDefaults, ...(saved.drivingMotion || {}) };
+let motionFrame = 0;
+let lastMotionFrame = 0;
+const motionControls = ["driving-accelerate","driving-brake","driving-stop","driving-steer-left","driving-steer-center","driving-steer-right"];
+const laneNames = ["left","center","right"];
+const renderDrivingMotion = (announce = false) => {
+  const active = Boolean(currentTrip() && !currentTrip().complete && $("travel-mode").value === "driving");
+  motionControls.forEach((id) => { $(id).disabled = !active; });
+  $("driving-speed").textContent = "Speed: " + Math.round(drivingMotion.speed) + " mph. Lane: " + laneNames[drivingMotion.lane] + ". Distance traveled: " + drivingMotion.distance.toFixed(1) + " miles.";
+  if (announce) $("driving-motion-description").textContent = "Vehicle " + (drivingMotion.speed > 0 ? "moving at " + Math.round(drivingMotion.speed) + " miles per hour" : "stopped") + " in the " + laneNames[drivingMotion.lane] + " lane. " + drivingMotion.distance.toFixed(1) + " simulated miles traveled.";
+};
+const saveDrivingMotion = () => {
+  saved.drivingMotion = { ...drivingMotion };
+  persist();
+  renderDrivingMotion(true);
+};
+const stopMotionLoop = () => {
+  if (motionFrame) window.cancelAnimationFrame(motionFrame);
+  motionFrame = 0;
+  lastMotionFrame = 0;
+};
+const motionTick = (timestamp) => {
+  if (!currentTrip() || currentTrip().complete || $("travel-mode").value !== "driving" || drivingMotion.speed <= 0) {
+    stopMotionLoop();
+    return;
+  }
+  if (lastMotionFrame) {
+    const elapsed = Math.min((timestamp - lastMotionFrame) / 1000, 0.25);
+    drivingMotion.distance += drivingMotion.speed * elapsed / 3600;
+    $("driving-speed").textContent = "Speed: " + Math.round(drivingMotion.speed) + " mph. Lane: " + laneNames[drivingMotion.lane] + ". Distance traveled: " + drivingMotion.distance.toFixed(1) + " miles.";
+  }
+  lastMotionFrame = timestamp;
+  motionFrame = window.requestAnimationFrame(motionTick);
+};
+const startMotionLoop = () => {
+  if (!motionFrame && drivingMotion.speed > 0) motionFrame = window.requestAnimationFrame(motionTick);
+};
+$("driving-accelerate").addEventListener("click", () => {
+  if (!currentTrip() || currentTrip().complete) return;
+  drivingMotion.speed = Math.min(75, drivingMotion.speed + 5);
+  saveDrivingMotion();
+  startMotionLoop();
+});
+$("driving-brake").addEventListener("click", () => {
+  if (!currentTrip() || currentTrip().complete) return;
+  drivingMotion.speed = Math.max(0, drivingMotion.speed - 5);
+  saveDrivingMotion();
+  if (!drivingMotion.speed) stopMotionLoop();
+});
+$("driving-stop").addEventListener("click", () => {
+  drivingMotion.speed = 0;
+  stopMotionLoop();
+  saveDrivingMotion();
+});
+const setDrivingLane = (lane) => {
+  if (!currentTrip() || currentTrip().complete) return;
+  drivingMotion.lane = lane;
+  saveDrivingMotion();
+};
+$("driving-steer-left").addEventListener("click", () => setDrivingLane(0));
+$("driving-steer-center").addEventListener("click", () => setDrivingLane(1));
+$("driving-steer-right").addEventListener("click", () => setDrivingLane(2));
+$("travel-mode").addEventListener("change", () => {
+  if ($("travel-mode").value !== "driving") {
+    drivingMotion.speed = 0;
+    stopMotionLoop();
+    saveDrivingMotion();
+  }
+  renderDrivingMotion(true);
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    drivingMotion.speed = 0;
+    stopMotionLoop();
+    saveDrivingMotion();
+  }
+});
+if (drivingMotion.speed > 0 && currentTrip() && !currentTrip().complete) startMotionLoop();
+renderDrivingMotion();
+
 const airports={
  CLT:"Charlotte Douglas International Airport",
  RDU:"Raleigh-Durham International Airport",
