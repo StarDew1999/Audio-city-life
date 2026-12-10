@@ -274,6 +274,17 @@ test("interactive driving supports highway steps, exits, side streets, missed tu
   await page.getByRole("button", { name: "Start interactive trip" }).click();
   await expect(page.locator("#driving-progress")).toContainText("Vehicle: SUV");
   await expect(page.locator("#driving-instruction")).toContainText("Interstate 77 North");
+  await page.getByRole("button", { name: "Accelerate (+5 mph)" }).click();
+  await page.getByRole("button", { name: "Accelerate (+5 mph)" }).click();
+  await page.getByRole("button", { name: "Accelerate (+5 mph)" }).click();
+  await expect(page.locator("#driving-speed")).toContainText("Speed: 15 mph");
+  await page.getByRole("button", { name: "Steer left" }).click();
+  await expect(page.locator("#driving-speed")).toContainText("Lane: left");
+  await page.getByRole("button", { name: "Brake (−5 mph)" }).click();
+  await expect(page.locator("#driving-speed")).toContainText("Speed: 10 mph");
+  await page.getByRole("button", { name: "Stop vehicle" }).click();
+  await expect(page.locator("#driving-speed")).toContainText("Speed: 0 mph");
+  await page.getByRole("button", { name: "Center lane" }).click();
   await page.getByRole("button", { name: "Continue along route" }).click();
   await expect(page.locator("#driving-progress")).toContainText("I-79 North");
   await page.getByRole("button", { name: "Take a side street" }).click();
