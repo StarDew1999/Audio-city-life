@@ -152,6 +152,37 @@ test("the synthesized footstep sound test schedules audio and respects mute", as
   await expect(page.locator("#sound-description")).toContainText("Sound effects are turned off");
 });
 
+test("vehicle and notification sound previews schedule synthesized audio and honor their volume settings", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__previewOscillators = 0;
+    if (!window.AudioContext) return;
+    const original = window.AudioContext.prototype.createOscillator;
+    window.AudioContext.prototype.createOscillator = function (...args) {
+      window.__previewOscillators += 1;
+      return original.apply(this, args);
+    };
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Begin character setup" }).click();
+  await page.getByLabel("Character name").fill("Sound Preview Tester");
+  await page.getByRole("button", { name: "Enter my neighborhood" }).click();
+
+  await page.locator("#sound-toggle").check();
+  await page.getByRole("button", { name: "Preview vehicle sound" }).click();
+  await expect(page.locator("#driving-sound-status")).toContainText("Playing a short, original synthesized vehicle tone");
+  await expect.poll(() => page.evaluate(() => window.__previewOscillators)).toBeGreaterThan(0);
+
+  await page.getByLabel("Choose notification sound").selectOption("double-tone");
+  await page.getByLabel("Notification volume").fill("70");
+  await page.getByRole("button", { name: "Preview selected notification sound" }).click();
+  await expect(page.locator("#notification-sound-status")).toContainText("Playing the selected notification tone");
+  await expect.poll(() => page.evaluate(() => window.__previewOscillators)).toBeGreaterThan(1);
+
+  await page.getByLabel("Play notification sounds").uncheck();
+  await page.getByRole("button", { name: "Preview selected notification sound" }).click();
+  await expect(page.locator("#notification-sound-status")).toContainText("Notification sounds are muted");
+});
+
 test("welcome, character setup, and neighborhood expose an accessible screen-reader structure", async ({ page }) => {
   const scanVisiblePage = async (stage) => {
     await page.addScriptTag({ content: axe.source });
