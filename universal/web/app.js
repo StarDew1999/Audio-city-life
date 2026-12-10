@@ -189,7 +189,6 @@ const playNotificationTone = () => {
   try {
     const context = new AudioContextClass();
     if (context.state === "suspended") context.resume().catch(() => {});
-    if (context.state === "suspended") context.resume().catch(() => {});
     const volume = (prefs.volume || 60) / 100 * 0.12;
     const patterns = {
       bell: [{ f: 880, t: 0, d: 0.42 }, { f: 1175, t: 0.08, d: 0.5 }],
