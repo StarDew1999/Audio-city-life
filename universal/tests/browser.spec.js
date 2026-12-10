@@ -115,24 +115,37 @@ test("a player can earn credits, furnish their home, and keep the furnishing aft
 });
 
 
-test("the real footstep audio file loads and plays to completion", async ({ page }) => {
+test("the synthesized footstep sound test schedules audio and respects mute", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__footstepAudioStats = { bufferSources: 0, oscillators: 0 };
+    if (!window.AudioContext) return;
+    const prototype = window.AudioContext.prototype;
+    const createBufferSource = prototype.createBufferSource;
+    const createOscillator = prototype.createOscillator;
+    prototype.createBufferSource = function (...args) {
+      window.__footstepAudioStats.bufferSources += 1;
+      return createBufferSource.apply(this, args);
+    };
+    prototype.createOscillator = function (...args) {
+      window.__footstepAudioStats.oscillators += 1;
+      return createOscillator.apply(this, args);
+    };
+  });
+
   await page.goto("/");
   await page.getByRole("button", { name: "Begin character setup" }).click();
   await page.getByLabel("Character name").fill("Audio Playback Tester");
   await page.getByRole("button", { name: "Enter my neighborhood" }).click();
 
   await page.locator("#sound-toggle").check();
-  const audioResponse = page.waitForResponse((response) =>
-    response.url().includes("footstep_concrete_000.mp3")
-  );
   await page.getByRole("button", { name: "Test footsteps sound" }).click();
-  const response = await audioResponse;
-  expect([200, 206]).toContain(response.status());
-  expect((await response.body()).byteLength).toBeGreaterThan(1000);
   await expect(page.locator("#sound-description")).toHaveText(
-    "Sound test complete. The footstep recording played to the end.",
-    { timeout: 15000 }
+    "Sound test: four original synthesized footsteps on a hard path, shaped for sneakers."
   );
+  await expect.poll(() => page.evaluate(() => window.__footstepAudioStats)).toEqual({
+    bufferSources: 4,
+    oscillators: 4
+  });
 
   await page.locator("#sound-toggle").uncheck();
   await page.getByRole("button", { name: "Test footsteps sound" }).click();
