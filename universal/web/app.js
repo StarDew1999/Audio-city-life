@@ -590,6 +590,7 @@ const renderDriving=()=>{
   $("take-exit").disabled=trip.complete||Boolean(trip.detour)||step.type!=="exit";
   $("take-side-street").disabled=trip.complete||Boolean(trip.detour);
   $("miss-driving-turn").disabled=trip.complete||trip.detour==="Recalculating after a missed turn";
+  renderDrivingMotion();
 };
 const navigationSpeechStatus = $("navigation-speech-status");
 const speakNavigationInstruction = () => {
@@ -651,7 +652,6 @@ $("miss-driving-turn").addEventListener("click",()=>{
   trip.detour="Recalculating after a missed turn";persist();renderDriving();
   $("driving-instruction").textContent="You missed the turn. The in-game navigator is recalculating a simplified route. Choose Continue along route to rejoin the next verified route segment.";
 });
-if(currentTrip())renderDriving();
 refreshNavigationSpeechControl();
 
 // Accessible driving-motion prototype. Speed, lane selection, and distance are
