@@ -598,3 +598,25 @@ test("players can build a mall, add stores, and travel between floors by elevato
   await expect(page.locator("#player-mall-stores")).toContainText("Pixel Harbor");
   await expect(page.locator("#mall-floor")).toHaveValue("1");
 });
+
+
+test("expanded vehicle garage offers delivery, freight, motorcycle, and bus profiles", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Begin character setup" }).click();
+  await page.getByLabel("Choose a username").fill("Vehicle Garage Player");
+  await page.getByRole("button", { name: "Enter my neighborhood" }).click();
+  const vehicle = page.getByLabel("Choose your vehicle");
+  for (const [value, label] of [
+    ["van", "Delivery van"],
+    ["boxtruck", "Box truck"],
+    ["semitruck", "Semi-truck"],
+    ["motorcycle", "Motorcycle"],
+    ["bus", "City bus"]
+  ]) {
+    await vehicle.selectOption(value);
+    await expect(page.locator("#vehicle-description")).toContainText(label);
+  }
+  await page.reload();
+  await page.getByRole("button", { name: /Continue as/ }).click();
+  await expect(page.getByLabel("Choose your vehicle")).toHaveValue("bus");
+});
