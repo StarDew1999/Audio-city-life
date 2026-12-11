@@ -21,16 +21,16 @@
 <main id="main" tabindex="-1">
 <section id="welcome" class="panel" aria-labelledby="welcome-title">
 <h2 id="welcome-title">Welcome to Global Homestead</h2>
-<p>This is an early browser test. Create a character, choose a home, and explore a small starter neighborhood. Online multiplayer is not active in this test yet.</p>
+<p>This is an early browser preview. Choose a username, create your character, and explore the starter neighborhood. Your profile is saved on this device only; secure online accounts, username availability checks, and multiplayer are not active yet.</p>
 <button id="begin" class="primary" type="button">Begin character setup</button>
-<button id="continue-saved" type="button" hidden>Continue saved character</button>
+<button id="continue-saved" type="button" hidden>Continue as your saved username</button>
 <p id="saved-profile-status" class="status" role="status" aria-live="polite"></p>
 </section>
 
 <section id="character-setup" class="panel" aria-labelledby="character-title" hidden>
 <h2 id="character-title">Create your character</h2>
 <p>These choices are for this browser test. You can change them later in the finished game.</p>
-<div class="field"><label for="player-name">Character name</label><input id="player-name" name="player-name" maxlength="24" autocomplete="nickname" placeholder="Enter a name"></div>
+<div class="field"><label for="player-name">Choose a username</label><input id="player-name" name="player-name" maxlength="24" autocomplete="username" placeholder="Choose a username"></div>
 <div class="field"><label for="character-style">Character appearance</label><select id="character-style"><option value="adventurer">Everyday adventurer</option><option value="builder">Builder outfit</option><option value="explorer">Outdoor explorer outfit</option></select></div>
 <div class="field"><label for="starter-home">Choose your starter home</label><select id="starter-home"><option value="cozy">Cozy apartment</option><option value="cottage">Small garden cottage</option><option value="loft">City loft</option></select></div>
 <div class="field"><label for="character-footwear">Choose your footwear</label><select id="character-footwear"><option value="sneakers">Everyday sneakers</option><option value="boots">Work boots</option><option value="high-heels">High heels</option><option value="dress-shoes">Dress shoes</option><option value="barefoot">Barefoot</option></select><p>Footwear is saved with your character. Footwear changes the character of the original synthesized footsteps; these sounds are still being refined.</p></div>
