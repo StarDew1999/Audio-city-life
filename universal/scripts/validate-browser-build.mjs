@@ -33,6 +33,8 @@ for (const asset of assets) {
   assert.ok(existsSync(localPath), "Service-worker asset is missing: " + asset);
 }
 
+assert.ok(html.includes("<title>Global Homestead — Browser Test</title>"), "Browser page title must use the official game name");
+assert.ok(html.includes("<h1>Global Homestead</h1>"), "Visible browser heading must use the official game name");
 assert.ok(manifest.name === "Global Homestead", "Web manifest must identify Global Homestead");
 assert.ok(Array.isArray(manifest.icons) && manifest.icons.length > 0, "Web manifest must include an app icon");
 
