@@ -11,6 +11,10 @@ test("driving view shows nearby vehicles and starts a speed-responsive engine lo
   await expect(page.locator("#traffic-description")).toContainText("Blue sedan");
   await expect(page.locator("#traffic-description")).toContainText("White delivery van");
   await page.getByLabel("Reduce motion").uncheck();
+  const trafficTopBefore = await page.locator("#traffic-car-blue").evaluate((element) => element.style.top);
+  await page.waitForTimeout(350);
+  const trafficTopAfter = await page.locator("#traffic-car-blue").evaluate((element) => element.style.top);
+  expect(trafficTopAfter).not.toBe(trafficTopBefore);
   await page.locator("#sound-toggle").check();
   await page.getByRole("button", { name: "Accelerate (+5 mph)" }).click();
   await expect(page.locator("#driving-sound-status")).toContainText("Procedural engine and road-noise loop active");
