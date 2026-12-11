@@ -637,9 +637,10 @@ test("resident directory supports conversations, home visits, and NPC passenger 
   await page.getByRole("button", { name: "Visit Community Plaza" }).click();
   await page.getByRole("button", { name: /Pick up/ }).click();
   await expect(page.locator("#npc-request-status")).toContainText("Passenger picked up");
-  await page.getByRole("button", { name: /Visit resident's home/ }).click().catch(async () => {
-    await page.getByRole("button", { name: "Visit this resident's home" }).click();
-  });
+  await page.getByRole("button", { name: "Visit this resident's home" }).click();
+  await page.getByRole("button", { name: "Complete passenger trip" }).click();
+  await expect(page.locator("#npc-request-status")).toContainText("Passenger safely dropped off");
+  await expect(page.locator("#wallet-status")).toContainText("30 game credits");
 });
 
 test("single-player sports competitions save results and trophy progress", async ({ page }) => {
