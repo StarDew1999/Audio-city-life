@@ -8,8 +8,8 @@ test("driving view shows nearby vehicles and starts a speed-responsive engine lo
   await page.getByRole("button", { name: "Enter my neighborhood" }).click();
   await page.getByRole("button", { name: "Start interactive trip" }).click();
   await expect(page.locator("#traffic-road")).toBeVisible();
-  await expect(page.locator("#traffic-description")).toContainText("blue sedan");
-  await expect(page.locator("#traffic-description")).toContainText("delivery van");
+  await expect(page.locator("#traffic-description")).toContainText("Blue sedan");
+  await expect(page.locator("#traffic-description")).toContainText("White delivery van");
   await page.getByLabel("Reduce motion").uncheck();
   await page.locator("#sound-toggle").check();
   await page.getByRole("button", { name: "Accelerate (+5 mph)" }).click();
