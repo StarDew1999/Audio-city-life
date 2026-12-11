@@ -33,7 +33,7 @@ for (const asset of assets) {
   assert.ok(existsSync(localPath), "Service-worker asset is missing: " + asset);
 }
 
-assert.ok(manifest.name === "Globe & Homestead", "Web manifest must identify Globe & Homestead");
+assert.ok(manifest.name === "Global Homestead", "Web manifest must identify Global Homestead");
 assert.ok(Array.isArray(manifest.icons) && manifest.icons.length > 0, "Web manifest must include an app icon");
 
 console.log("Browser release checks passed:");
