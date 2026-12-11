@@ -30,7 +30,7 @@ const focusNotificationDestination = () => {
   destination.focus({ preventScroll: false });
   const heading = destination.closest("section")?.querySelector("h1,h2,h3");
   if (heading && heading !== destination) {
-    $("notification-summary").textContent = "Opened the part of Globe & Homestead that needs your attention: " + heading.textContent + ".";
+    $("notification-summary").textContent = "Opened the part of Global Homestead that needs your attention: " + heading.textContent + ".";
   }
 };
 window.addEventListener("hashchange", focusNotificationDestination);
