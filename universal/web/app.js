@@ -315,6 +315,83 @@ const updateJobUI = () => {
       : "No restocking shift accepted yet.";
   $("wallet-status").textContent = "Wallet: " + (saved.credits || 0) + " game credits.";
 };
+const SERVICE_APPS = {
+  gotogether: {
+    id: "gotogether", name: "GoTogether", category: "Passenger rides",
+    description: "Accept a simulated passenger request, drive to the pickup point, collect your in-game passenger, and complete the trip.",
+    pickup: "Community Plaza", dropoff: "FreshWay Market", reward: 30
+  },
+  dashbasket: {
+    id: "dashbasket", name: "DashBasket", category: "Restaurant delivery",
+    description: "Collect a prepared meal from the fictional Copper Kettle Café and deliver it to the community plaza.",
+    pickup: "Copper Kettle Café", dropoff: "Community Plaza", reward: 25
+  },
+  cartharbor: {
+    id: "cartharbor", name: "CartHarbor", category: "Grocery delivery",
+    description: "Collect a grocery order from FreshWay Market and deliver it to your customer's home.",
+    pickup: "FreshWay Market", dropoff: "your home", reward: 35
+  },
+  parcelpath: {
+    id: "parcelpath", name: "ParcelPath", category: "Parcel courier",
+    description: "Collect a parcel from Corner Market and deliver it to Community Plaza.",
+    pickup: "Corner Market", dropoff: "Community Plaza", reward: 25
+  }
+};
+const activeServiceJob = () => saved.serviceJob && typeof saved.serviceJob === "object" ? saved.serviceJob : null;
+const renderServiceApps = () => {
+  const app = SERVICE_APPS[$("service-app-choice").value] || SERVICE_APPS.gotogether;
+  const job = activeServiceJob();
+  const matching = job && job.appId === app.id;
+  $("service-app-description").textContent = app.category + ". " + app.description + " Pickup: " + app.pickup + ". Drop-off: " + app.dropoff + ". Reward: " + app.reward + " game credits.";
+  $("service-app-accept").textContent = "Accept " + app.name + " request";
+  $("service-app-accept").hidden = Boolean(matching && job.status !== "completed");
+  $("service-app-accept").disabled = Boolean(job && job.status !== "completed");
+  $("service-app-pickup").hidden = !(matching && job.status === "accepted" && saved.lastLocation === app.pickup);
+  $("service-app-complete").hidden = !(matching && job.status === "picked-up" && saved.lastLocation === app.dropoff);
+  if (!job) {
+    $("service-app-status").textContent = "No active service request. Choose an app and accept a practice request.";
+  } else if (matching && job.status === "accepted") {
+    $("service-app-status").textContent = "Request accepted with " + app.name + ". Go to " + app.pickup + " to collect the " + (app.id === "gotogether" ? "passenger" : "order") + ". Your current location is " + (saved.lastLocation || "your home") + ".";
+  } else if (matching && job.status === "picked-up") {
+    $("service-app-status").textContent = (app.id === "gotogether" ? "Passenger is in your vehicle. " : "Order is loaded. ") + "Go to " + app.dropoff + " to complete the trip.";
+  } else if (matching && job.status === "completed") {
+    $("service-app-status").textContent = app.name + " request completed. You earned " + app.reward + " game credits. Accept another request whenever you are ready.";
+  } else if (job.status !== "completed") {
+    $("service-app-status").textContent = "You have an active " + (SERVICE_APPS[job.appId]?.name || "service") + " request. Finish it before accepting another.";
+  } else {
+    $("service-app-status").textContent = "Your last " + (SERVICE_APPS[job.appId]?.name || "service") + " request is complete. Choose an app to accept another.";
+  }
+};
+$("service-app-choice").addEventListener("change", renderServiceApps);
+$("service-app-accept").addEventListener("click", () => {
+  const app = SERVICE_APPS[$("service-app-choice").value] || SERVICE_APPS.gotogether;
+  const job = activeServiceJob();
+  if (job && job.status !== "completed") return;
+  saved.serviceJob = { appId: app.id, status: "accepted", pickup: app.pickup, dropoff: app.dropoff, reward: app.reward, createdAt: new Date().toISOString() };
+  persist();
+  addNotification(app.name + " request accepted", "Go to " + app.pickup + " to begin your " + app.category.toLowerCase() + " job.");
+  renderServiceApps();
+});
+$("service-app-pickup").addEventListener("click", () => {
+  const job = activeServiceJob();
+  if (!job || job.status !== "accepted" || saved.lastLocation !== job.pickup) return;
+  job.status = "picked-up";
+  persist();
+  const app = SERVICE_APPS[job.appId];
+  addNotification(app.name + " pickup complete", "Continue to " + app.dropoff + " to finish the request.");
+  renderServiceApps();
+});
+$("service-app-complete").addEventListener("click", () => {
+  const job = activeServiceJob();
+  if (!job || job.status !== "picked-up" || saved.lastLocation !== job.dropoff) return;
+  const app = SERVICE_APPS[job.appId];
+  job.status = "completed";
+  saved.credits = (saved.credits || 0) + app.reward;
+  persist();
+  updateJobUI();
+  addNotification(app.name + " trip completed", "You earned " + app.reward + " game credits.");
+  renderServiceApps();
+});
 const updateHomeUI = () => {
   const items = Array.isArray(saved.homeItems) ? saved.homeItems : [];
   const catalog = [
@@ -359,6 +436,7 @@ const enterGame = (profile, announce) => {
   updateJobUI();
   updateHomeUI();
   updateMarketUI();
+  renderServiceApps();
   $("game").scrollIntoView({block:"start"});
   if (window.location.hash && document.querySelector(window.location.hash)) focusNotificationDestination();
   else $("neighborhood-heading").focus();
@@ -977,6 +1055,7 @@ document.querySelectorAll("[data-location]").forEach((button) => {
     updateJobUI();
     updateHomeUI();
     updateMarketUI();
+    renderServiceApps();
     renderPets();
   });
 });
@@ -987,6 +1066,7 @@ $("return-home").addEventListener("click", () => {
   updateJobUI();
   updateHomeUI();
   updateMarketUI();
+  renderServiceApps();
   renderPets();
 });
 $("large-text").addEventListener("change", () => {
