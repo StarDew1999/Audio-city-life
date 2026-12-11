@@ -44,7 +44,9 @@ if (saved.profile) {
     const option = Array.from(document.querySelectorAll('input[name="character-access"]')).find((item) => item.value === need);
     if (option) option.checked = true;
   });
-  $("saved-profile-status").textContent = "A character is saved on this device. You can continue or create a different character.";
+  const savedUsername = saved.profile.username || saved.profile.name || "player";
+  $("saved-profile-status").textContent = "Welcome back, " + savedUsername + ". Your profile is saved on this device only.";
+  $("continue-saved").textContent = "Continue as " + savedUsername;
   $("continue-saved").hidden = false;
 }
 const playSound = (name, testMode = false) => {
@@ -377,6 +379,7 @@ $("enter-world").addEventListener("click", () => {
   const homeOption = $("starter-home").selectedOptions[0];
   const profile = {
     name,
+    username: name,
     style: $("character-style").value,
     home: $("starter-home").value,
     footwear: $("character-footwear").value,
@@ -385,6 +388,8 @@ $("enter-world").addEventListener("click", () => {
     accessNeeds: Array.from(document.querySelectorAll('input[name="character-access"]:checked')).map((item) => item.value)
   };
   saved.profile = profile;
+  $("continue-saved").textContent = "Continue as " + profile.username;
+  $("saved-profile-status").textContent = "Your profile is saved on this device. Online account login is not enabled in this preview yet.";
   saved.lastLocation = "your home";
   const stored = persist();
   $("settings-status").textContent = stored
