@@ -23,3 +23,14 @@ footer{padding-block:1rem 2rem;color:#c5d4e7;font-size:.9rem}.large-text{font-si
 .product-list{list-style:none;padding:0;display:grid;gap:.75rem}.product-row{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:.8rem;padding:.9rem;border:1px solid #7795b8;border-radius:.7rem;background:#203650}.product-row>div{flex:1 1 16rem;min-width:0}.product-row p{margin:.3rem 0 0;color:#d5e9ff}.product-row button{flex:0 1 auto}.product-row button:disabled{opacity:.55;cursor:not-allowed}
 
 #interactive-driving .location-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr))}#interactive-driving .location-list button{width:100%}#driving-instruction,#walking-instruction{padding:.8rem;border-left:4px solid #a8d3ff;background:#203650;border-radius:.35rem}#airport-directory li{margin-block:.45rem}
+
+.traffic-road{position:relative;overflow:hidden;width:min(100%,28rem);height:12rem;margin-block:1rem;border:3px solid #9eb3ca;border-radius:.8rem;background:linear-gradient(90deg,#252d37 0 16%,#343d49 16% 84%,#252d37 84%);isolation:isolate}
+.traffic-road::before,.traffic-road::after{content:"";position:absolute;top:0;bottom:0;width:3px;background:repeating-linear-gradient(to bottom,#f4e7a4 0 1rem,transparent 1rem 2rem);opacity:.85}
+.traffic-road::before{left:33.33%}.traffic-road::after{left:66.66%}
+.traffic-car{position:absolute;z-index:2;display:block;width:2rem;height:3.25rem;transform:translateX(-50%);border:2px solid #e4edf6;border-radius:.55rem .55rem .4rem .4rem;box-shadow:0 2px 5px #0009;transition:top .12s linear,left .2s ease}
+.traffic-car::before{content:"";position:absolute;top:.45rem;left:.3rem;right:.3rem;height:.75rem;border-radius:.2rem;background:#c9e2f4aa}
+.traffic-car::after{content:"";position:absolute;bottom:.35rem;left:.35rem;right:.35rem;height:.3rem;border-radius:.15rem;background:#ffb4a7}
+.traffic-car-blue{background:#286cae}.traffic-car-white{background:#d7e0e8}.traffic-car-red{background:#a43d43}
+html[data-reduce-motion="true"] .traffic-car{transition:none}
+.high-contrast .traffic-road{border:3px solid #fff;background:#111}
+.high-contrast .traffic-car{border:3px solid #fff}
