@@ -45,6 +45,19 @@ Travel must be staged; do not represent a route, vehicle, border crossing, or de
 
 ## Brand and location clearance policy
 
+### Owner-approved in-game text references
+
+The product direction now permits carefully limited, text-only references to real company and product names inside gameplay, such as a clearly labeled store directory or product catalogue. This is a design decision, **not a legal clearance or blanket permission**.
+
+- Use names only where the reference is accurate, relevant, and reasonably necessary to identify the real-world brand or product.
+- Render names as ordinary text in Globe & Homestead's original interface. Do not reproduce logos, branded graphics, packaging, product photography, distinctive trade dress, slogans, store layouts, uniforms, vehicle liveries, or copied app interfaces.
+- Do not imply that a company sponsors, endorses, partners with, supplies, or operates the game, or that real companies accept game currency or fulfill simulated orders.
+- Keep simulated purchases inside the game's fictional economy. No real-world transaction, redemption, cash-out, or affiliation is implied.
+- Keep third-party brand names out of the App Store title, subtitle, keywords, promotional text, icon, screenshots, and other store metadata unless separately reviewed and expressly authorized. Store metadata must describe the game itself, not borrow another company's brand.
+- Review each proposed brand/product reference for trademark, copyright, product-design, trade-dress, and territory/platform issues before public release. Obtain permission where required and keep the review record below.
+- If a proposed reference is high-visibility, disputed, or uncertain, use an original fictional alternative until it receives qualified legal review.
+
+
 ### Default-safe production approach
 
 - Use original fictional names, logos, packaging, uniforms, signage, vehicle liveries, store layouts, advertisements, and business descriptions.
