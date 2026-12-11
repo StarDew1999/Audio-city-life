@@ -192,6 +192,13 @@
 <button id="driving-steer-right" type="button" disabled>Steer right</button>
 </div>
 <p id="driving-motion-description" class="status" role="status" aria-live="polite">Start an interactive trip to enable the driving controls.</p>
+<h4>Nearby traffic</h4>
+<div id="traffic-road" class="traffic-road" role="img" aria-label="Three-lane road with a blue sedan, white delivery van, and red SUV nearby">
+  <span id="traffic-car-blue" class="traffic-car traffic-car-blue" aria-hidden="true"></span>
+  <span id="traffic-car-white" class="traffic-car traffic-car-white" aria-hidden="true"></span>
+  <span id="traffic-car-red" class="traffic-car traffic-car-red" aria-hidden="true"></span>
+</div>
+<p id="traffic-description" class="status" role="status" aria-live="polite">Traffic preview: blue sedan in the left lane; white delivery van in the right lane; red SUV in the center lane. Start a driving trip to activate simulated traffic movement.</p>
 </div>
 <p id="driving-instruction" class="status" role="status" aria-live="polite">Your route is ready. Start a trip to hear the first navigation instruction.</p>
 <p id="driving-progress" class="status" aria-live="polite">No active trip.</p>
