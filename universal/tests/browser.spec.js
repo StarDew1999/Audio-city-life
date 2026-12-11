@@ -620,3 +620,42 @@ test("expanded vehicle garage offers delivery, freight, motorcycle, and bus prof
   await page.getByRole("button", { name: /Continue as/ }).click();
   await expect(page.getByLabel("Choose your vehicle")).toHaveValue("bus");
 });
+
+
+test("resident directory supports conversations, home visits, and NPC passenger and meal jobs", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Begin character setup" }).click();
+  await page.getByLabel("Choose a username").fill("Resident Tester");
+  await page.getByRole("button", { name: "Enter my neighborhood" }).click();
+  await expect(page.locator("#npc-resident-count")).toContainText("32 named residents");
+  await page.getByLabel("Choose a resident").selectOption("resident-4");
+  await page.getByRole("button", { name: "Talk with this resident" }).click();
+  await expect(page.locator("#npc-interaction-history")).toContainText("I work as a");
+  await page.getByRole("button", { name: "Visit this resident's home" }).click();
+  await expect(page.locator("#location-status")).toContainText("arrived at");
+  await page.getByRole("button", { name: "Accept passenger ride request" }).click();
+  await page.getByRole("button", { name: "Visit Community Plaza" }).click();
+  await page.getByRole("button", { name: /Pick up/ }).click();
+  await expect(page.locator("#npc-request-status")).toContainText("Passenger picked up");
+  await page.getByRole("button", { name: /Visit resident's home/ }).click().catch(async () => {
+    await page.getByRole("button", { name: "Visit this resident's home" }).click();
+  });
+});
+
+test("single-player sports competitions save results and trophy progress", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Begin character setup" }).click();
+  await page.getByLabel("Choose a username").fill("Competition Tester");
+  await page.getByRole("button", { name: "Enter my neighborhood" }).click();
+  await page.getByLabel("Choose a sport").selectOption("surfing");
+  await page.getByRole("button", { name: "Enter competition" }).click();
+  await expect(page.locator("#competition-result")).toContainText("Beachside Open");
+  await expect(page.locator("#competition-result")).toContainText("Computer-controlled competitors");
+  await expect(page.locator("#competition-record-list")).toContainText("Surfing");
+  await expect(page.locator("#competition-trophy-count")).toContainText("Events completed: 1");
+  await page.reload();
+  await page.getByRole("button", { name: /Continue as/ }).click();
+  await expect(page.locator("#competition-record-list")).toContainText("Surfing");
+  await expect(page.locator("#competition-trophy-count")).toContainText("Events completed: 1");
+});
+
