@@ -1,6 +1,6 @@
 {
-  "appId": "com.globeandhomestead.game",
-  "appName": "Globe & Homestead",
+  "appId": "com.globalhomestead.game",
+  "appName": "Global Homestead",
   "webDir": "web",
   "bundledWebRuntime": false
 }
