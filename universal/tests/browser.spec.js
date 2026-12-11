@@ -1,12 +1,24 @@
 import { test, expect } from "@playwright/test";
 import axe from "axe-core";
 
+test("a returning player sees a Continue as username button", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Begin character setup" }).click();
+  await page.getByLabel("Choose a username").fill("Returning Driver");
+  await page.getByRole("button", { name: "Enter my neighborhood" }).click();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Continue as Returning Driver" })).toBeVisible();
+  await page.getByRole("button", { name: "Continue as Returning Driver" }).click();
+  await expect(page.locator("#player-summary")).toContainText("Returning Driver");
+});
+
+
 test("a player can create, save, explore, and complete the starter delivery", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Welcome to Global Homestead" })).toBeVisible();
 
   await page.getByRole("button", { name: "Begin character setup" }).click();
-  await page.getByLabel("Character name").fill("Test Player");
+  await page.getByLabel("Choose a username").fill("Test Player");
   await page.getByLabel("Choose your footwear").selectOption("boots");
   await page.getByLabel("Blind or low vision").check();
   await page.getByRole("button", { name: "Enter my neighborhood" }).click();
@@ -27,8 +39,8 @@ test("a player can create, save, explore, and complete the starter delivery", as
   await expect(page.getByText("Delivery completed. You earned 25 game credits.")).toBeVisible();
 
   await page.reload();
-  await expect(page.getByRole("button", { name: "Continue saved character" })).toBeVisible();
-  await page.getByRole("button", { name: "Continue saved character" }).click();
+  await expect(page.getByRole("button", { name: /Continue as/ })).toBeVisible();
+  await page.getByRole("button", { name: /Continue as/ }).click();
   await expect(page.getByText("Wallet: 25 game credits.")).toBeVisible();
   await expect(page.getByText("Delivery completed. You earned 25 game credits.")).toBeVisible();
   await expect(page.locator("#player-summary")).toContainText("Footwear: Work boots");
@@ -38,7 +50,7 @@ test("a player can create, save, explore, and complete the starter delivery", as
 test("accessibility preferences can be changed and persist after reload", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Begin character setup" }).click();
-  await page.getByLabel("Character name").fill("Settings Tester");
+  await page.getByLabel("Choose a username").fill("Settings Tester");
   await page.getByLabel("Blind or low vision").check();
   await page.getByRole("button", { name: "Enter my neighborhood" }).click();
   await page.getByLabel("Larger text").check();
@@ -55,7 +67,7 @@ test("accessibility preferences can be changed and persist after reload", async 
   await expect(page.locator("html")).toHaveAttribute("data-reduce-motion", "false");
 
   await page.reload();
-  await page.getByRole("button", { name: "Continue saved character" }).click();
+  await page.getByRole("button", { name: /Continue as/ }).click();
   await expect(page.locator("html")).toHaveClass(/large-text/);
   await expect(page.locator("html")).toHaveClass(/high-contrast/);
   await expect(page.locator("html")).toHaveAttribute("data-reduce-motion", "false");
@@ -67,7 +79,7 @@ test("accessibility preferences can be changed and persist after reload", async 
 test("a player can complete a market restocking shift and save the reward", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Begin character setup" }).click();
-  await page.getByLabel("Character name").fill("Market Worker");
+  await page.getByLabel("Choose a username").fill("Market Worker");
   await page.getByRole("button", { name: "Enter my neighborhood" }).click();
 
   await page.getByRole("button", { name: "Accept market restocking shift" }).click();
@@ -79,7 +91,7 @@ test("a player can complete a market restocking shift and save the reward", asyn
   await expect(page.getByText("Restocking shift completed. You earned 15 game credits.")).toBeVisible();
 
   await page.reload();
-  await page.getByRole("button", { name: "Continue saved character" }).click();
+  await page.getByRole("button", { name: /Continue as/ }).click();
   await expect(page.getByText("Wallet: 15 game credits.")).toBeVisible();
   await expect(page.getByText("Restocking shift completed. You earned 15 game credits.")).toBeVisible();
 });
@@ -87,7 +99,7 @@ test("a player can complete a market restocking shift and save the reward", asyn
 test("a player can earn credits, furnish their home, and keep the furnishing after reload", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Begin character setup" }).click();
-  await page.getByLabel("Character name").fill("Home Builder");
+  await page.getByLabel("Choose a username").fill("Home Builder");
   await page.getByRole("button", { name: "Enter my neighborhood" }).click();
 
   await page.getByRole("button", { name: "Accept market restocking shift" }).click();
@@ -108,7 +120,7 @@ test("a player can earn credits, furnish their home, and keep the furnishing aft
   await expect(page.getByText(/Furniture in your home: Warm bedside lamp in the Living room/)).toBeVisible();
 
   await page.reload();
-  await page.getByRole("button", { name: "Continue saved character" }).click();
+  await page.getByRole("button", { name: /Continue as/ }).click();
   await expect(page.getByText("Wallet: 5 game credits.")).toBeVisible();
   await expect(page.getByText(/Furniture in your home: Warm bedside lamp in the Living room/)).toBeVisible();
   await expect(page.getByLabel("Choose a furnishing").locator('option[value="lamp"]')).toBeDisabled();
@@ -134,7 +146,7 @@ test("the synthesized footstep sound test schedules audio and respects mute", as
 
   await page.goto("/");
   await page.getByRole("button", { name: "Begin character setup" }).click();
-  await page.getByLabel("Character name").fill("Audio Playback Tester");
+  await page.getByLabel("Choose a username").fill("Audio Playback Tester");
   await page.getByRole("button", { name: "Enter my neighborhood" }).click();
 
   await page.locator("#sound-toggle").check();
@@ -164,7 +176,7 @@ test("vehicle and notification sound previews schedule synthesized audio and hon
   });
   await page.goto("/");
   await page.getByRole("button", { name: "Begin character setup" }).click();
-  await page.getByLabel("Character name").fill("Sound Preview Tester");
+  await page.getByLabel("Choose a username").fill("Sound Preview Tester");
   await page.getByRole("button", { name: "Enter my neighborhood" }).click();
 
   await page.locator("#sound-toggle").check();
@@ -204,7 +216,7 @@ test("welcome, character setup, and neighborhood expose an accessible screen-rea
   await page.getByRole("button", { name: "Begin character setup" }).click();
   await scanVisiblePage("character setup");
 
-  await page.getByLabel("Character name").fill("VoiceOver Tester");
+  await page.getByLabel("Choose a username").fill("VoiceOver Tester");
   await page.getByRole("button", { name: "Enter my neighborhood" }).click();
   await scanVisiblePage("starter neighborhood and home controls");
 
@@ -219,7 +231,7 @@ test("welcome, character setup, and neighborhood expose an accessible screen-rea
 test("game-wide notification center announces events and saves chosen alert preferences", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Begin character setup" }).click();
-  await page.getByLabel("Character name").fill("Notification Tester");
+  await page.getByLabel("Choose a username").fill("Notification Tester");
   await page.getByRole("button", { name: "Enter my neighborhood" }).click();
 
   const bell = page.getByRole("button", { name: /Notifications bell\. 0 unread/ });
@@ -237,7 +249,7 @@ test("game-wide notification center announces events and saves chosen alert pref
   await expect(page.getByRole("button", { name: /Notifications bell\. 0 unread/ })).toBeVisible();
 
   await page.reload();
-  await page.getByRole("button", { name: "Continue saved character" }).click();
+  await page.getByRole("button", { name: /Continue as/ }).click();
   await expect(page.getByLabel("Choose notification sound")).toHaveValue("soft-chime");
   await expect(page.getByLabel("Notification volume")).toHaveValue("75");
   await page.getByRole("button", { name: /Notifications bell\. 0 unread/ }).click();
@@ -246,20 +258,20 @@ test("game-wide notification center announces events and saves chosen alert pref
 
 
 test("a player can shop at FreshWay Market, check out, and keep purchased products after reload",async({page})=>{
-await page.goto("/");await page.getByRole("button",{name:"Begin character setup"}).click();await page.getByLabel("Character name").fill("FreshWay Shopper");await page.getByRole("button",{name:"Enter my neighborhood"}).click();
+await page.goto("/");await page.getByRole("button",{name:"Begin character setup"}).click();await page.getByLabel("Choose a username").fill("FreshWay Shopper");await page.getByRole("button",{name:"Enter my neighborhood"}).click();
 await page.getByRole("button",{name:"Accept market restocking shift"}).click();await page.getByRole("button",{name:"Visit Corner Market"}).click();await page.getByRole("button",{name:"Finish shelf-restocking shift"}).click();await expect(page.getByText("Wallet: 15 game credits.")).toBeVisible();
 await page.getByRole("button",{name:"Visit FreshWay Market"}).click();await expect(page.locator("#market-location-status")).toContainText("You are inside FreshWay Market");
 await page.getByRole("button",{name:"Add Orchard Fresh Apples to basket"}).click();await page.getByRole("button",{name:"Add Farmhouse Whole Milk to basket"}).click();await expect(page.locator("#market-cart-total")).toContainText("Basket total: 7 game credits");
 await page.getByRole("button",{name:"Pay and complete purchase"}).click();await expect(page.locator("#market-purchase-status")).toContainText("Purchase complete at FreshWay Market");await expect(page.locator("#market-purchase-status")).toContainText("Total paid: 7 game credits");
 await expect(page.getByText("Wallet: 8 game credits.")).toBeVisible();await expect(page.locator("#market-owned-list")).toContainText("Orchard Fresh Apples, quantity 1");await expect(page.locator("#market-owned-list")).toContainText("Farmhouse Whole Milk, quantity 1");
-await page.reload();await page.getByRole("button",{name:"Continue saved character"}).click();await expect(page.getByText("Wallet: 8 game credits.")).toBeVisible();await expect(page.locator("#market-owned-list")).toContainText("Orchard Fresh Apples, quantity 1");await expect(page.locator("#market-owned-list")).toContainText("Farmhouse Whole Milk, quantity 1");
+await page.reload();await page.getByRole("button",{name:/Continue as/}).click();await expect(page.getByText("Wallet: 8 game credits.")).toBeVisible();await expect(page.locator("#market-owned-list")).toContainText("Orchard Fresh Apples, quantity 1");await expect(page.locator("#market-owned-list")).toContainText("Farmhouse Whole Milk, quantity 1");
 });
 
 
 test("real-world travel directory saves a destination accessibly", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Begin character setup" }).click();
-  await page.getByLabel("Character name").fill("Travel Directory Tester");
+  await page.getByLabel("Choose a username").fill("Travel Directory Tester");
   await page.getByRole("button", { name: "Enter my neighborhood" }).click();
 
   await expect(page.getByRole("heading", { name: "Real-world travel directory" })).toBeVisible();
@@ -268,7 +280,7 @@ test("real-world travel directory saves a destination accessibly", async ({ page
   await expect(page.getByRole("status").filter({ hasText: "Your destination is saved: Raleigh" })).toBeVisible();
 
   await page.reload();
-  await page.getByRole("button", { name: "Continue saved character" }).click();
+  await page.getByRole("button", { name: /Continue as/ }).click();
   await expect(page.getByLabel("Choose a city to explore")).toHaveValue("Raleigh, North Carolina, United States");
   await expect(page.locator("#travel-directory-status")).toContainText("interactive driving simulator");
 });
@@ -277,7 +289,7 @@ test("real-world travel directory saves a destination accessibly", async ({ page
 test("cross-border road trip preview includes Canada highways and persists saved trip", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Begin character setup" }).click();
-  await page.getByLabel("Character name").fill("Canada Road Trip Tester");
+  await page.getByLabel("Choose a username").fill("Canada Road Trip Tester");
   await page.getByRole("button", { name: "Enter my neighborhood" }).click();
   await page.getByLabel("Choose a city to explore").selectOption("Toronto, Ontario, Canada");
   await page.getByRole("button", { name: "Save selected destination" }).click();
@@ -289,7 +301,7 @@ test("cross-border road trip preview includes Canada highways and persists saved
   await page.getByRole("button", { name: "Save Charlotte to Toronto road trip" }).click();
   await expect(page.locator("#road-trip-status")).toContainText("Saved road trip");
   await page.reload();
-  await page.getByRole("button", { name: "Continue saved character" }).click();
+  await page.getByRole("button", { name: /Continue as/ }).click();
   await expect(page.locator("#travel-destination")).toHaveValue("Toronto, Ontario, Canada");
   await expect(page.locator("#road-trip-status")).toContainText("Saved road trip");
 });
@@ -298,7 +310,7 @@ test("cross-border road trip preview includes Canada highways and persists saved
 test("interactive driving supports highway steps, exits, side streets, missed turns, and persistence", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Begin character setup" }).click();
-  await page.getByLabel("Character name").fill("Road Trip Player");
+  await page.getByLabel("Choose a username").fill("Road Trip Player");
   await page.getByRole("button", { name: "Enter my neighborhood" }).click();
   await page.getByLabel("Choose your vehicle").selectOption("suv");
   await expect(page.locator("#vehicle-description")).toContainText("SUV");
@@ -327,7 +339,7 @@ test("interactive driving supports highway steps, exits, side streets, missed tu
   await page.getByRole("button", { name: "Continue along route" }).click();
   await expect(page.locator("#driving-instruction")).toContainText("Interstate 79 North");
   await page.reload();
-  await page.getByRole("button", { name: "Continue saved character" }).click();
+  await page.getByRole("button", { name: /Continue as/ }).click();
   await expect(page.locator("#driving-progress")).toContainText("I-79 North");
   await expect(page.locator("#vehicle-description")).toContainText("SUV");
   await page.getByRole("button", { name: "Continue along route" }).click();
@@ -352,7 +364,7 @@ test("interactive driving supports highway steps, exits, side streets, missed tu
 test("walking route completes and real airport directory names the supported airports", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Begin character setup" }).click();
-  await page.getByLabel("Character name").fill("Walking Explorer");
+  await page.getByLabel("Choose a username").fill("Walking Explorer");
   await page.getByRole("button", { name: "Enter my neighborhood" }).click();
   await page.getByRole("button", { name: "Start neighborhood walk" }).click();
   await page.getByRole("button", { name: "Walk to the next place" }).click();
@@ -369,7 +381,7 @@ test("walking route completes and real airport directory names the supported air
 test("airport journey simulator saves check-in, security, boarding, and arrival progress", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Begin character setup" }).click();
-  await page.getByLabel("Character name").fill("Airport Traveler");
+  await page.getByLabel("Choose a username").fill("Airport Traveler");
   await page.getByRole("button", { name: "Enter my neighborhood" }).click();
   await page.getByLabel("Departing airport").selectOption("CLT");
   await page.getByLabel("Arrival airport").selectOption("YYZ");
@@ -380,7 +392,7 @@ test("airport journey simulator saves check-in, security, boarding, and arrival 
   await page.getByRole("button", { name: "Continue airport journey" }).click();
   await expect(page.locator("#airport-status")).toContainText("security screening");
   await page.reload();
-  await page.getByRole("button", { name: "Continue saved character" }).click();
+  await page.getByRole("button", { name: /Continue as/ }).click();
   await expect(page.locator("#airport-status")).toContainText("security screening area");
   await page.getByRole("button", { name: "Continue airport journey" }).click();
   await page.getByRole("button", { name: "Continue airport journey" }).click();
@@ -394,7 +406,7 @@ test("airport journey simulator saves check-in, security, boarding, and arrival 
 test("vehicle sound preview respects the player's sound-off setting", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Begin character setup" }).click();
-  await page.getByLabel("Character name").fill("Sound Preview Tester");
+  await page.getByLabel("Choose a username").fill("Sound Preview Tester");
   await page.getByRole("button", { name: "Enter my neighborhood" }).click();
   await page.getByRole("button", { name: "Preview vehicle sound" }).click();
   await expect(page.locator("#driving-sound-status")).toContainText("muted or volume is zero");
@@ -420,7 +432,7 @@ test("spoken navigation is optional, reads the current instruction, and can be s
   });
   await page.goto("/");
   await page.getByRole("button", { name: "Begin character setup" }).click();
-  await page.getByLabel("Character name").fill("Spoken Navigation Tester");
+  await page.getByLabel("Choose a username").fill("Spoken Navigation Tester");
   await page.getByRole("button", { name: "Enter my neighborhood" }).click();
   await expect(page.getByRole("button", { name: "Speak current navigation instruction" })).toBeDisabled();
   await page.getByRole("button", { name: "Start interactive trip" }).click();
@@ -442,7 +454,7 @@ test("spoken navigation is optional, reads the current instruction, and can be s
 test("players can adopt a companion and care for the pet with progress saved on this device", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Begin character setup" }).click();
-  await page.getByLabel("Character name").fill("Pet Care Tester");
+  await page.getByLabel("Choose a username").fill("Pet Care Tester");
   await page.getByRole("button", { name: "Enter my neighborhood" }).click();
 
   await page.getByLabel("Choose a companion").selectOption("rabbit");
@@ -462,7 +474,7 @@ test("players can adopt a companion and care for the pet with progress saved on 
   await expect(page.locator("#pet-care-status")).toContainText("Happiness: 100 percent");
   await expect(page.locator("#pet-list")).toContainText("Clover the rabbit");
   await page.reload();
-  await page.getByRole("button", { name: "Continue saved character" }).click();
+  await page.getByRole("button", { name: /Continue as/ }).click();
   await expect(page.locator("#pet-list")).toContainText("Clover the rabbit");
   await expect(page.locator("#pet-list")).toContainText("Happiness: 100 percent");
 });
@@ -482,8 +494,8 @@ test("migrates an existing Audio City Life save into Global Homestead storage", 
     }));
   });
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "Continue saved character" })).toBeVisible();
-  await expect(page.locator("#saved-profile-status")).toContainText("A character is saved on this device");
+  await expect(page.getByRole("button", { name: /Continue as/ })).toBeVisible();
+  await expect(page.locator("#saved-profile-status")).toContainText("Your profile is saved on this device");
   const migrated = await page.evaluate(() => localStorage.getItem("globe-and-homestead-browser-test-v1"));
   expect(migrated).toContain("Legacy Player");
 });
@@ -492,7 +504,7 @@ test("migrates an existing Audio City Life save into Global Homestead storage", 
 test("players can build a mall, add stores, and travel between floors by elevator, escalator, or stairs", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Begin character setup" }).click();
-  await page.getByLabel("Character name").fill("Mall Builder");
+  await page.getByLabel("Choose a username").fill("Mall Builder");
   await page.getByRole("button", { name: "Enter my neighborhood" }).click();
 
   await page.getByLabel("Choose your mall's city").selectOption({ label: "Charlotte, North Carolina, United States" });
@@ -520,7 +532,7 @@ test("players can build a mall, add stores, and travel between floors by elevato
   await expect(page.locator("#mall-floor-status")).toContainText("using the elevator");
 
   await page.reload();
-  await page.getByRole("button", { name: "Continue saved character" }).click();
+  await page.getByRole("button", { name: /Continue as/ }).click();
   await expect(page.locator("#player-mall-title")).toContainText("Pinecrest Place");
   await expect(page.locator("#player-mall-stores")).toContainText("Pixel Harbor");
   await expect(page.locator("#mall-floor")).toHaveValue("1");
