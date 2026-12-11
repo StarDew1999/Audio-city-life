@@ -1222,4 +1222,111 @@ $("sound-toggle").addEventListener("change", () => {
     ? "Sound effects enabled and saved. Use Test footsteps sound to check playback."
     : "Game sounds are muted and this preference is saved.";
 });
+
+/* Living-world residents and single-player competition systems. */
+const NPC_FIRST_NAMES = ["Avery","Jordan","Morgan","Riley","Taylor","Casey","Cameron","Quinn","Skyler","Drew","Parker","Rowan","Emerson","Harper","Logan","Sage","Alex","Jamie","Reese","Dakota","Finley","Kendall","Micah","Noah","Maya","Zoe","Eli","Amara","Theo","Nina","Mateo","Isla"];
+const NPC_LAST_NAMES = ["Bennett","Carter","Hayes","Morgan","Brooks","Reed","Parker","Bailey","Rivera","Collins","Foster","Price","Ward","Cooper","Murphy","Bell","Turner","Flores","Gray","James","Patel","Kim","Wright","Diaz","Campbell","Ross","Evans","Young","King","Scott","Green","Adams"];
+const NPC_ROLES = ["teacher","nurse","chef","delivery customer","shopkeeper","artist","mechanic","farmer","lifeguard","student","coach","librarian"];
+const NPC_HOMES = ["Maple Cottage","Willow Apartments","Pinecrest House","Harbor View Home","Garden Lane Townhouse","Cedar Family Home","Meadowbrook Cottage","Oak Street Apartment"];
+const NPCS = Array.from({length:32},(_,i)=>({
+ id:"resident-"+(i+1),
+ name:NPC_FIRST_NAMES[i]+" "+NPC_LAST_NAMES[(i*7+3)%NPC_LAST_NAMES.length],
+ role:NPC_ROLES[i%NPC_ROLES.length],
+ home:NPC_HOMES[i%NPC_HOMES.length],
+ interest:["surfing","cooking","baseball","gardening","figure skating","cycling","fishing","music"][i%8],
+ greeting:["Good to see you around the neighborhood!","I was just heading out. How is your day going?","Welcome! There is always something happening around here.","It's a lovely day to get outside.","I have been looking forward to the next community event."][i%5]
+}));
+const npcState=()=>{if(!saved.npcState||typeof saved.npcState!=="object")saved.npcState={};return saved.npcState;};
+const npcSelected=()=>NPCS.find(n=>n.id===$("npc-resident-choice").value)||NPCS[0];
+const renderNPCSystem=()=>{
+ const select=$("npc-resident-choice");const previous=select.value;
+ if(!select.options.length){NPCS.forEach(n=>{const option=document.createElement("option");option.value=n.id;option.textContent=n.name+" — "+n.role;select.append(option);});}
+ if(NPCS.some(n=>n.id===previous))select.value=previous;
+ const n=npcSelected(),state=npcState(),interactions=state.interactions||{};
+ $("npc-resident-profile").textContent=n.name+" is a neighborhood "+n.role+". Home: "+n.home+". Interests: "+n.interest+". "+n.greeting;
+ $("npc-resident-count").textContent=NPCS.length+" named residents are available in this neighborhood directory. Residents have different roles, homes and interests.";
+ $("npc-interaction-history").textContent=interactions[n.id]||"You have not met "+n.name+" yet.";
+ const request=state.request;
+ $("npc-request-status").textContent=request?request.message:"No active resident ride or meal request. Choose a resident to start an interaction.";
+ $("npc-request-pickup").hidden=!(request&&request.status==="accepted"&&saved.lastLocation===request.pickup);
+ $("npc-request-complete").hidden=!(request&&request.status==="picked-up"&&saved.lastLocation===request.dropoff);
+ $("npc-request-pickup").textContent=request&&request.kind==="ride"?"Pick up "+n.name:"Collect meal for "+n.name;
+ $("npc-request-complete").textContent=request&&request.kind==="ride"?"Complete passenger drop-off":"Complete meal delivery";
+};
+$("npc-resident-choice").addEventListener("change",renderNPCSystem);
+$("npc-talk").addEventListener("click",()=>{
+ const n=npcSelected(),state=npcState();state.interactions=state.interactions||{};
+ state.interactions[n.id]=n.name+": "+n.greeting+" I work as a "+n.role+" and enjoy "+n.interest+".";
+ saved.npcState=state;persist();renderNPCSystem();
+ $("npc-interaction-history").textContent=state.interactions[n.id];
+});
+$("npc-visit-home").addEventListener("click",()=>{
+ const n=npcSelected();saved.lastLocation=n.home;persist();
+ $("location-status").textContent="You arrived at "+n.name+"'s home, "+n.home+". You can greet your neighbor and explore this visit in the resident system.";
+ npcState().interactions=npcState().interactions||{};
+ npcState().interactions[n.id]="You visited "+n.name+" at "+n.home+".";
+ persist();renderNPCSystem();
+});
+$("npc-start-ride").addEventListener("click",()=>{
+ const n=npcSelected();npcState().request={kind:"ride",npcId:n.id,status:"accepted",pickup:"Community Plaza",dropoff:n.home,message:"Ride request: pick up "+n.name+" at Community Plaza and take them to "+n.home+"."};
+ persist();renderNPCSystem();
+});
+$("npc-start-food").addEventListener("click",()=>{
+ const n=npcSelected();npcState().request={kind:"food",npcId:n.id,status:"accepted",pickup:"Copper Kettle Café",dropoff:n.home,message:"Meal request: collect "+n.name+"'s order at Copper Kettle Café and deliver it to "+n.home+"."};
+ persist();renderNPCSystem();
+});
+$("npc-request-pickup").addEventListener("click",()=>{
+ const request=npcState().request;if(!request||request.status!=="accepted"||saved.lastLocation!==request.pickup)return;
+ request.status="picked-up";request.message=(request.kind==="ride"?"Passenger picked up. Drive to ":"Meal collected. Deliver the order to ")+request.dropoff+".";
+ persist();renderNPCSystem();
+});
+$("npc-request-complete").addEventListener("click",()=>{
+ const request=npcState().request;if(!request||request.status!=="picked-up"||saved.lastLocation!==request.dropoff)return;
+ const n=NPCS.find(item=>item.id===request.npcId)||NPCS[0],reward=request.kind==="ride"?30:25;
+ saved.credits=(saved.credits||0)+reward;request.status="completed";
+ request.message=(request.kind==="ride"?"Passenger safely dropped off for ":"Meal delivered to ")+n.name+". You earned "+reward+" game credits.";
+ persist();renderNPCSystem();updateJobUI();addNotification(request.kind==="ride"?"Resident ride completed":"Resident meal delivered",request.message);
+});
+const COMPETITIONS=[
+ {id:"surfing",name:"Surfing",unit:"heat score",events:["Beachside Open","Coastal Cup","Wave Riders Championship"]},
+ {id:"baseball",name:"Baseball",unit:"runs",events:["Community Baseball Series","Regional Diamond Cup","Homestead Baseball Classic"]},
+ {id:"softball",name:"Softball",unit:"runs",events:["Community Softball Series","Summer Softball Cup","Homestead Softball Classic"]},
+ {id:"basketball",name:"Basketball",unit:"points",events:["Neighborhood Hoops","Regional Basketball Cup","Homestead Basketball Finals"]},
+ {id:"football",name:"Football",unit:"points",events:["Community Gridiron Cup","Regional Football Series","Homestead Championship"]},
+ {id:"soccer",name:"Soccer",unit:"goals",events:["Neighborhood Football Cup","Regional Soccer Series","Homestead International Cup"]},
+ {id:"figure-skating",name:"Figure skating",unit:"technical and artistic score",events:["Winter Ice Showcase","Regional Figure Skating Cup","Homestead Ice Championship"]},
+ {id:"swimming",name:"Swimming",unit:"race time",events:["Community Swim Meet","Regional Aquatics Cup","Homestead Swim Championships"]}
+];
+const competitionRecords=()=>{if(!Array.isArray(saved.competitionRecords))saved.competitionRecords=[];return saved.competitionRecords;};
+const renderCompetitionSystem=()=>{
+ const select=$("competition-sport");const previous=select.value;
+ if(!select.options.length)COMPETITIONS.forEach(s=>{const option=document.createElement("option");option.value=s.id;option.textContent=s.name;select.append(option);});
+ if(COMPETITIONS.some(s=>s.id===previous))select.value=previous;
+ const sport=COMPETITIONS.find(s=>s.id===select.value)||COMPETITIONS[0];
+ const records=competitionRecords(),best=records.filter(r=>r.sport===sport.id).reduce((max,r)=>Math.max(max,r.score),0);
+ $("competition-event").textContent=sport.events[0]+" · Practice and official career events";
+ $("competition-best").textContent=best? "Your best "+sport.name+" result: "+best.toFixed(1)+".":"No "+sport.name+" records yet. Enter an event to establish your first score.";
+ $("competition-trophy-count").textContent="Trophies earned: "+records.filter(r=>r.trophy).length+" · Events completed: "+records.length;
+ const list=$("competition-record-list");list.replaceChildren();
+ if(!records.length){const li=document.createElement("li");li.textContent="No competition results yet.";list.append(li);}
+ else records.slice().reverse().slice(0,12).forEach(r=>{const li=document.createElement("li");li.textContent=r.sportName+" — "+r.event+": "+r.score.toFixed(1)+" points. "+(r.trophy||"Participation award");list.append(li);});
+};
+$("competition-sport").addEventListener("change",renderCompetitionSystem);
+$("competition-enter").addEventListener("click",()=>{
+ const sport=COMPETITIONS.find(s=>s.id===$("competition-sport").value)||COMPETITIONS[0];
+ const opponents=NPCS.filter(n=>n.id!==("resident-"+(1+Math.floor(Math.random()*NPCS.length)))).sort(()=>Math.random()-.5).slice(0,3);
+ const score=Math.round((62+Math.random()*38)*10)/10;
+ const trophy=score>=95?"Gold trophy":score>=85?"Silver trophy":score>=72?"Bronze trophy":"Personal-best attempt";
+ const event=sport.events[Math.min(2,Math.floor(Math.random()*sport.events.length))];
+ const result={sport:sport.id,sportName:sport.name,event,score,trophy:trophy.includes("trophy")?trophy:"",opponents:opponents.map(n=>n.name),createdAt:new Date().toISOString()};
+ competitionRecords().push(result);if(competitionRecords().length>100)competitionRecords().splice(0,competitionRecords().length-100);
+ const previous=competitionRecords().filter(r=>r.sport===sport.id&&r!==result).reduce((max,r)=>Math.max(max,r.score),0);
+ const placement=score>=95?"1st place":score>=85?"2nd place":score>=72?"3rd place":"competition completed";
+ $("competition-result").textContent="Result: "+event+". You scored "+score.toFixed(1)+" ("+sport.unit+"). Placement: "+placement+". "+(result.trophy?"Award: "+result.trophy+".":"Keep practicing to earn a medal.")+" Computer-controlled competitors: "+opponents.map(n=>n.name).join(", ")+".";
+ $("competition-result").focus?.();
+ persist();renderCompetitionSystem();addNotification(sport.name+" competition completed",$("competition-result").textContent);
+});
+renderNPCSystem();
+renderCompetitionSystem();
+
 })();
