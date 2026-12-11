@@ -621,11 +621,16 @@ const drivingRoute = [
 ];
 
 const vehicleDetails={
- compact:{name:"Compact car",description:"A small car that is easy to maneuver through city streets."},
- sedan:{name:"Family sedan",description:"A comfortable everyday car for neighborhood and highway travel."},
- suv:{name:"SUV",description:"A taller vehicle with extra passenger and cargo space."},
- pickup:{name:"Pickup truck",description:"A pickup truck with an open cargo bed."},
- electric:{name:"Electric car",description:"An electric vehicle with quiet, smooth acceleration."}
+ compact:{name:"Compact car",description:"A small car that is easy to maneuver through city streets.",engineBase:38},
+ sedan:{name:"Family sedan",description:"A comfortable everyday car for neighborhood and highway travel.",engineBase:42},
+ suv:{name:"SUV",description:"A taller vehicle with extra passenger and cargo space.",engineBase:46},
+ pickup:{name:"Pickup truck",description:"A pickup truck with an open cargo bed.",engineBase:36},
+ electric:{name:"Electric car",description:"An electric vehicle with quiet, smooth acceleration.",engineBase:92,electric:true},
+ van:{name:"Delivery van",description:"A practical van for passenger trips and neighborhood deliveries.",engineBase:40},
+ boxtruck:{name:"Box truck",description:"A medium-duty truck for furniture, parcels, and business deliveries.",engineBase:31},
+ semitruck:{name:"Semi-truck",description:"A heavy tractor-trailer for long-distance freight and large cargo.",engineBase:27},
+ motorcycle:{name:"Motorcycle",description:"A compact two-wheeled vehicle for solo city and country travel.",engineBase:66},
+ bus:{name:"City bus",description:"A large passenger vehicle for scheduled neighborhood and city routes.",engineBase:33}
 };
 const vehicleSelect=$("driving-vehicle");
 vehicleSelect.value=saved.drivingVehicle||"sedan";
@@ -651,8 +656,8 @@ const previewVehicleSound=()=>{
   const gain=context.createGain();
   const now=context.currentTime;
   oscillator.type="sawtooth";
-  oscillator.frequency.setValueAtTime(vehicleSelect.value==="electric"?110:75,now);
-  oscillator.frequency.exponentialRampToValueAtTime(vehicleSelect.value==="electric"?170:125,now+0.18);
+  oscillator.frequency.setValueAtTime(vehicleDetails[vehicleSelect.value].engineBase*1.35,now);
+  oscillator.frequency.exponentialRampToValueAtTime(vehicleDetails[vehicleSelect.value].engineBase*1.9,now+0.18);
   gain.gain.setValueAtTime(0.0001,now);
   gain.gain.exponentialRampToValueAtTime(0.035*($("sound-volume").valueAsNumber/100),now+0.04);
   gain.gain.exponentialRampToValueAtTime(0.0001,now+0.32);
@@ -835,10 +840,10 @@ const syncEngineAudio = () => {
     const audio = engineAudio;
     if (audio.context.state === "suspended") audio.context.resume().catch(() => {});
     const speed = drivingMotion.speed;
-    const electric = vehicleSelect.value === "electric";
-    const basePitch = electric ? 92 + speed * 1.25 : 42 + speed * 1.85;
+    const profile = vehicleDetails[vehicleSelect.value] || vehicleDetails.sedan;
+    const basePitch = profile.engineBase + speed * (profile.electric ? 1.25 : 1.85);
     audio.primary.frequency.setTargetAtTime(basePitch, audio.context.currentTime, 0.08);
-    audio.secondary.frequency.setTargetAtTime(basePitch * (electric ? 1.48 : 2.03), audio.context.currentTime, 0.08);
+    audio.secondary.frequency.setTargetAtTime(basePitch * (profile.electric ? 1.48 : 2.03), audio.context.currentTime, 0.08);
     audio.filter.frequency.setTargetAtTime(300 + speed * 17, audio.context.currentTime, 0.1);
     audio.noiseFilter.frequency.setTargetAtTime(180 + speed * 7, audio.context.currentTime, 0.12);
     audio.master.gain.setTargetAtTime(volume * 0.055, audio.context.currentTime, 0.08);
