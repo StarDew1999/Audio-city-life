@@ -711,6 +711,7 @@ $("start-driving").addEventListener("click",()=>{
   saved.drivingTrip={destination,step:0,complete:false,detour:"",vehicle:vehicleSelect.value};
   persist();renderDriving();
   refreshNavigationSpeechControl();
+  startMotionLoop();
   $("driving-instruction").textContent="Trip started. "+drivingRoute[0].instruction;
 });
 $("advance-driving").addEventListener("click",()=>{
@@ -749,11 +750,112 @@ let motionFrame = 0;
 let lastMotionFrame = 0;
 const motionControls = ["driving-accelerate","driving-brake","driving-stop","driving-steer-left","driving-steer-center","driving-steer-right"];
 const laneNames = ["left","center","right"];
+const trafficCars = [
+  { id: "traffic-car-blue", lane: 0, top: 16, speed: 43, label: "Blue sedan in the left lane" },
+  { id: "traffic-car-white", lane: 2, top: 48, speed: 57, label: "White delivery van in the right lane" },
+  { id: "traffic-car-red", lane: 1, top: 78, speed: 34, label: "Red SUV in the center lane" }
+];
+const renderTraffic = (announce = false) => {
+  trafficCars.forEach((car) => {
+    const element = $(car.id);
+    element.style.left = ["18%", "50%", "82%"][car.lane];
+    element.style.top = car.top + "%";
+  });
+  if (announce) {
+    const active = Boolean(currentTrip() && !currentTrip().complete && $("travel-mode").value === "driving");
+    $("traffic-description").textContent = active
+      ? "Nearby traffic: " + trafficCars.map((car) => car.label).join("; ") + ". Vehicles move at different simulated speeds. This is local game traffic, not live road traffic."
+      : "Traffic preview: " + trafficCars.map((car) => car.label).join("; ") + ". Start a driving trip to activate simulated traffic movement.";
+  }
+};
+let engineAudio = null;
+const stopEngineAudio = () => {
+  if (!engineAudio) return;
+  const audio = engineAudio;
+  engineAudio = null;
+  try {
+    audio.master.gain.setTargetAtTime(0.0001, audio.context.currentTime, 0.06);
+    window.setTimeout(() => audio.context.close().catch(() => {}), 280);
+  } catch (_) {
+    audio.context.close().catch(() => {});
+  }
+  $("driving-sound-status").textContent = "Engine loop stopped. Vehicle sounds remain optional and can be muted at any time.";
+};
+const syncEngineAudio = () => {
+  const active = Boolean(currentTrip() && !currentTrip().complete && $("travel-mode").value === "driving" && drivingMotion.speed > 0);
+  const volume = $("sound-volume").valueAsNumber / 100;
+  if (!active || !$("sound-toggle").checked || volume <= 0) {
+    if (engineAudio) stopEngineAudio();
+    return;
+  }
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) {
+    $("driving-sound-status").textContent = "This browser does not support the procedural engine loop. Written driving cues remain available.";
+    return;
+  }
+  try {
+    if (!engineAudio) {
+      const context = new AudioContextClass();
+      if (context.state === "suspended") context.resume().catch(() => {});
+      const master = context.createGain();
+      master.gain.value = 0.0001;
+      master.connect(context.destination);
+      const primary = context.createOscillator();
+      const secondary = context.createOscillator();
+      const filter = context.createBiquadFilter();
+      const toneGain = context.createGain();
+      primary.type = "sawtooth";
+      secondary.type = "triangle";
+      filter.type = "lowpass";
+      filter.frequency.value = 420;
+      toneGain.gain.value = 0.22;
+      primary.connect(filter);
+      secondary.connect(filter);
+      filter.connect(toneGain);
+      toneGain.connect(master);
+      primary.start();
+      secondary.start();
+      const buffer = context.createBuffer(1, context.sampleRate * 2, context.sampleRate);
+      const samples = buffer.getChannelData(0);
+      for (let i = 0; i < samples.length; i++) samples[i] = (Math.random() * 2 - 1) * 0.24;
+      const roadNoise = context.createBufferSource();
+      const noiseFilter = context.createBiquadFilter();
+      const noiseGain = context.createGain();
+      roadNoise.buffer = buffer;
+      roadNoise.loop = true;
+      noiseFilter.type = "lowpass";
+      noiseFilter.frequency.value = 260;
+      noiseGain.gain.value = 0.12;
+      roadNoise.connect(noiseFilter);
+      noiseFilter.connect(noiseGain);
+      noiseGain.connect(master);
+      roadNoise.start();
+      engineAudio = { context, master, primary, secondary, filter, roadNoise, noiseFilter };
+    }
+    const audio = engineAudio;
+    if (audio.context.state === "suspended") audio.context.resume().catch(() => {});
+    const speed = drivingMotion.speed;
+    const electric = vehicleSelect.value === "electric";
+    const basePitch = electric ? 92 + speed * 1.25 : 42 + speed * 1.85;
+    audio.primary.frequency.setTargetAtTime(basePitch, audio.context.currentTime, 0.08);
+    audio.secondary.frequency.setTargetAtTime(basePitch * (electric ? 1.48 : 2.03), audio.context.currentTime, 0.08);
+    audio.filter.frequency.setTargetAtTime(300 + speed * 17, audio.context.currentTime, 0.1);
+    audio.noiseFilter.frequency.setTargetAtTime(180 + speed * 7, audio.context.currentTime, 0.12);
+    audio.master.gain.setTargetAtTime(volume * 0.055, audio.context.currentTime, 0.08);
+    $("driving-sound-status").textContent = "Procedural engine and road-noise loop active for " + vehicleDetails[vehicleSelect.value].name + ". The pitch responds to simulated speed. This is synthesized prototype audio, not a field recording.";
+  } catch (_) {
+    if (engineAudio) stopEngineAudio();
+    $("driving-sound-status").textContent = "The procedural engine loop could not start. Written driving cues remain available.";
+  }
+};
+
 const renderDrivingMotion = (announce = false) => {
   const active = Boolean(currentTrip() && !currentTrip().complete && $("travel-mode").value === "driving");
   motionControls.forEach((id) => { $(id).disabled = !active; });
   $("driving-speed").textContent = "Speed: " + Math.round(drivingMotion.speed) + " mph. Lane: " + laneNames[drivingMotion.lane] + ". Distance traveled: " + drivingMotion.distance.toFixed(1) + " miles.";
   if (announce) $("driving-motion-description").textContent = "Vehicle " + (drivingMotion.speed > 0 ? "moving at " + Math.round(drivingMotion.speed) + " miles per hour" : "stopped") + " in the " + laneNames[drivingMotion.lane] + " lane. " + drivingMotion.distance.toFixed(1) + " simulated miles traveled.";
+  renderTraffic(announce);
+  syncEngineAudio();
 };
 const saveDrivingMotion = () => {
   saved.drivingMotion = { ...drivingMotion };
@@ -766,37 +868,48 @@ const stopMotionLoop = () => {
   lastMotionFrame = 0;
 };
 const motionTick = (timestamp) => {
-  if (!currentTrip() || currentTrip().complete || $("travel-mode").value !== "driving" || drivingMotion.speed <= 0) {
+  if (!currentTrip() || currentTrip().complete || $("travel-mode").value !== "driving") {
     stopMotionLoop();
     return;
   }
   if (lastMotionFrame) {
     const elapsed = Math.min((timestamp - lastMotionFrame) / 1000, 0.25);
-    drivingMotion.distance += drivingMotion.speed * elapsed / 3600;
+    if (drivingMotion.speed > 0) drivingMotion.distance += drivingMotion.speed * elapsed / 3600;
+    if (!$("reduce-motion").checked) {
+      trafficCars.forEach((car) => {
+        car.top += (drivingMotion.speed - car.speed) * elapsed * 0.12;
+        if (car.top > 112) car.top = -14;
+        if (car.top < -14) car.top = 112;
+      });
+      renderTraffic(false);
+    }
     $("driving-speed").textContent = "Speed: " + Math.round(drivingMotion.speed) + " mph. Lane: " + laneNames[drivingMotion.lane] + ". Distance traveled: " + drivingMotion.distance.toFixed(1) + " miles.";
   }
   lastMotionFrame = timestamp;
   motionFrame = window.requestAnimationFrame(motionTick);
 };
 const startMotionLoop = () => {
-  if (!motionFrame && drivingMotion.speed > 0) motionFrame = window.requestAnimationFrame(motionTick);
+  if (!motionFrame && currentTrip() && !currentTrip().complete && $("travel-mode").value === "driving") motionFrame = window.requestAnimationFrame(motionTick);
 };
+$("sound-toggle").addEventListener("change", syncEngineAudio);
+$("sound-volume").addEventListener("input", syncEngineAudio);
 $("driving-accelerate").addEventListener("click", () => {
   if (!currentTrip() || currentTrip().complete) return;
   drivingMotion.speed = Math.min(75, drivingMotion.speed + 5);
   saveDrivingMotion();
+  syncEngineAudio();
   startMotionLoop();
 });
 $("driving-brake").addEventListener("click", () => {
   if (!currentTrip() || currentTrip().complete) return;
   drivingMotion.speed = Math.max(0, drivingMotion.speed - 5);
   saveDrivingMotion();
-  if (!drivingMotion.speed) stopMotionLoop();
+  syncEngineAudio();
 });
 $("driving-stop").addEventListener("click", () => {
   drivingMotion.speed = 0;
-  stopMotionLoop();
   saveDrivingMotion();
+  syncEngineAudio();
 });
 const setDrivingLane = (lane) => {
   if (!currentTrip() || currentTrip().complete) return;
@@ -811,6 +924,8 @@ $("travel-mode").addEventListener("change", () => {
     drivingMotion.speed = 0;
     stopMotionLoop();
     saveDrivingMotion();
+  } else {
+    startMotionLoop();
   }
   renderDrivingMotion(true);
 });
@@ -821,7 +936,8 @@ document.addEventListener("visibilitychange", () => {
     saveDrivingMotion();
   }
 });
-if (drivingMotion.speed > 0 && currentTrip() && !currentTrip().complete) startMotionLoop();
+if (currentTrip() && !currentTrip().complete && $("travel-mode").value === "driving") startMotionLoop();
+renderTraffic(true);
 if (currentTrip()) renderDriving(); else renderDrivingMotion();
 
 const airports={
