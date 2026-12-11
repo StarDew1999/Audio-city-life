@@ -8,7 +8,7 @@
 <meta property="og:title" content="Global Homestead — Life Simulator">
 <meta property="og:description" content="Create your life. Explore your world. Make it yours.">
 <meta name="description" content="Global Homestead is a free, accessible life simulator. Create a character, build a home, work, explore, travel, and make your world your own.">
-<title>Global Homestead — Browser Test</title>
+<title>Global Homestead — Early Access</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon.svg">
 <link rel="stylesheet" href="styles.css"><script src="app.js" defer></script>
 </head>
@@ -358,6 +358,36 @@
 <button id="move-home-furniture" type="button" disabled>Move furnishing to this room</button>
 <p id="home-layout-status" class="status" role="status" aria-live="polite">Furniture placement instructions will appear here.</p>
 </div>
+
+<section class="panel" id="living-world" aria-labelledby="living-world-heading">
+<h2 id="living-world-heading">Neighborhood residents</h2>
+<p>Meet a varied cast of computer-controlled residents. Talk with neighbors, visit their homes, accept passenger rides, and deliver meals. These are single-player characters; no multiplayer server is required.</p>
+<p id="npc-resident-count" class="status" role="status" aria-live="polite">A neighborhood full of residents is ready to meet.</p>
+<div class="field"><label for="npc-resident-choice">Choose a resident</label><select id="npc-resident-choice"></select></div>
+<p id="npc-resident-profile" class="status" role="status" aria-live="polite"></p>
+<div class="location-list">
+<button id="npc-talk" type="button">Talk with this resident</button>
+<button id="npc-visit-home" type="button">Visit this resident's home</button>
+<button id="npc-start-ride" type="button">Accept passenger ride request</button>
+<button id="npc-start-food" type="button">Accept meal delivery request</button>
+</div>
+<p id="npc-interaction-history" class="status" role="status" aria-live="polite">Choose a resident to begin.</p>
+<p id="npc-request-status" class="status" role="status" aria-live="polite">No active resident ride or meal request.</p>
+<button id="npc-request-pickup" type="button" hidden>Pick up passenger or meal</button>
+<button id="npc-request-complete" type="button" hidden>Complete passenger trip or meal delivery</button>
+</section>
+<section class="panel" id="competition-center" aria-labelledby="competition-heading">
+<h2 id="competition-heading">Sports and competition center</h2>
+<p>Enter solo events against computer-controlled competitors. Results, personal bests and trophies are saved on this device. Competition scoring in this early build is a prototype and will be expanded with sport-specific gameplay.</p>
+<div class="field"><label for="competition-sport">Choose a sport</label><select id="competition-sport"></select></div>
+<p id="competition-event" class="status" role="status" aria-live="polite">Choose an event.</p>
+<button id="competition-enter" type="button">Enter competition</button>
+<p id="competition-result" class="status" role="status" aria-live="polite" tabindex="-1">Your competition results will appear here.</p>
+<p id="competition-best" class="status" role="status" aria-live="polite">No competition records yet.</p>
+<p id="competition-trophy-count" class="status" role="status" aria-live="polite">Trophies earned: 0.</p>
+<h3>Your competition history</h3><ol id="competition-record-list" aria-label="Your competition history"><li>No competition results yet.</li></ol>
+</section>
+
 <section class="panel" id="service-apps" aria-labelledby="service-apps-heading">
 <h2 id="service-apps-heading">Driver and delivery apps</h2>
 <p>Try original in-game services for passenger rides, restaurant orders, grocery delivery, and parcel courier work. These are local practice jobs in this preview, not real-world rides or deliveries and not yet connected to other players.</p>
@@ -421,8 +451,8 @@
 </section>
 <section class="panel" aria-labelledby="promise-heading">
 <h2 id="promise-heading">Our promises</h2>
-<ul><li>Free at launch: no subscriptions, paywalls, or required purchases.</li><li>Solo and multiplayer are both planned core modes.</li><li>Fictional game businesses will be original; real-world map data will be properly licensed.</li><li>Online safety, blocking, muting, and reporting are part of the design.</li></ul>
+<ul><li>Free at launch: no subscriptions, paywalls, or required purchases.</li><li>Global Homestead is designed as a single-player world with computer-controlled residents and competitors.</li><li>Fictional game businesses will be original; real-world map data will be properly licensed.</li><li>Online safety, blocking, muting, and reporting are part of the design.</li></ul>
 </section>
 </main>
-<footer><p>Global Homestead · Browser test · Version 0.2.0</p><p>Early test build. Character choices, last visited place, and accessibility preferences can be saved on this device. They are not yet connected to an online account or shared across devices.</p></footer>
+<footer><p>Global Homestead · Early access · Version 0.3.0</p><p>Early test build. Character choices, last visited place, and accessibility preferences can be saved on this device. They are not yet connected to an online account or shared across devices.</p></footer>
 </body></html>
