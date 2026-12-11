@@ -1,6 +1,45 @@
 import { test, expect } from "@playwright/test";
 import axe from "axe-core";
 
+test("players can accept a rideshare request, pick up a passenger, and complete a trip", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Begin character setup" }).click();
+  await page.getByLabel("Choose a username").fill("Ride Driver");
+  await page.getByRole("button", { name: "Enter my neighborhood" }).click();
+  await page.getByLabel("Choose an app on your phone").selectOption("gotogether");
+  await page.getByRole("button", { name: "Accept GoTogether request" }).click();
+  await expect(page.locator("#service-app-status")).toContainText("Go to Community Plaza");
+  await page.getByRole("button", { name: "Visit Community Plaza" }).click();
+  await page.getByRole("button", { name: "Pick up passenger or order" }).click();
+  await expect(page.locator("#service-app-status")).toContainText("Passenger is in your vehicle");
+  await page.getByRole("button", { name: "Visit FreshWay Market" }).click();
+  await page.getByRole("button", { name: "Complete trip or delivery" }).click();
+  await expect(page.locator("#service-app-status")).toContainText("You earned 30 game credits");
+  await expect(page.getByText("Wallet: 30 game credits.")).toBeVisible();
+  await page.reload();
+  await page.getByRole("button", { name: "Continue as Ride Driver" }).click();
+  await expect(page.locator("#service-app-status")).toContainText("request completed");
+  await expect(page.getByText("Wallet: 30 game credits.")).toBeVisible();
+});
+
+test("players can work a grocery delivery request through the in-game phone app", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Begin character setup" }).click();
+  await page.getByLabel("Choose a username").fill("Grocery Courier");
+  await page.getByRole("button", { name: "Enter my neighborhood" }).click();
+  await page.getByLabel("Choose an app on your phone").selectOption("cartharbor");
+  await page.getByRole("button", { name: "Accept CartHarbor request" }).click();
+  await page.getByRole("button", { name: "Visit FreshWay Market" }).click();
+  await page.getByRole("button", { name: "Pick up passenger or order" }).click();
+  await expect(page.locator("#service-app-status")).toContainText("Order is loaded");
+  await page.getByRole("button", { name: "Return to my home" }).click();
+  await page.getByRole("button", { name: "Complete trip or delivery" }).click();
+  await expect(page.locator("#service-app-status")).toContainText("You earned 35 game credits");
+  await expect(page.getByText("Wallet: 35 game credits.")).toBeVisible();
+});
+
+
+
 test("a returning player sees a Continue as username button", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Begin character setup" }).click();
