@@ -1,6 +1,24 @@
 import { test, expect } from "@playwright/test";
 import axe from "axe-core";
 
+test("driving view shows nearby vehicles and starts a speed-responsive engine loop", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Begin character setup" }).click();
+  await page.getByLabel("Choose a username").fill("Traffic Tester");
+  await page.getByRole("button", { name: "Enter my neighborhood" }).click();
+  await page.getByRole("button", { name: "Start interactive trip" }).click();
+  await expect(page.locator("#traffic-road")).toBeVisible();
+  await expect(page.locator("#traffic-description")).toContainText("blue sedan");
+  await expect(page.locator("#traffic-description")).toContainText("delivery van");
+  await page.getByLabel("Reduce motion").uncheck();
+  await page.locator("#sound-toggle").check();
+  await page.getByRole("button", { name: "Accelerate (+5 mph)" }).click();
+  await expect(page.locator("#driving-sound-status")).toContainText("Procedural engine and road-noise loop active");
+  await page.getByRole("button", { name: "Stop vehicle" }).click();
+  await expect(page.locator("#driving-sound-status")).toContainText("Engine loop stopped");
+});
+
+
 test("players can accept a rideshare request, pick up a passenger, and complete a trip", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Begin character setup" }).click();
