@@ -1178,6 +1178,7 @@ document.querySelectorAll("[data-location]").forEach((button) => {
     updateMarketUI();
     renderServiceApps();
     renderPets();
+    renderNPCSystem();
   });
 });
 $("return-home").addEventListener("click", () => {
@@ -1189,6 +1190,7 @@ $("return-home").addEventListener("click", () => {
   updateMarketUI();
   renderServiceApps();
   renderPets();
+  renderNPCSystem();
 });
 $("large-text").addEventListener("change", () => {
   root.classList.toggle("large-text", $("large-text").checked);
