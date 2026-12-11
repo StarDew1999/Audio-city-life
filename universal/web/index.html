@@ -89,6 +89,7 @@
 <article class="location"><h3>Community Plaza</h3><p>A paved public square with benches, flower planters, and a notice board where neighbors can meet.</p><button type="button" data-location="Community Plaza">Visit Community Plaza</button></article>
 <article class="location"><h3>Corner Market</h3><p>A small neighborhood shop with shelves of groceries, a checkout counter, and a delivery notice window.</p><button type="button" data-location="Corner Market">Visit Corner Market</button></article>
 <article class="location"><h3>FreshWay Market</h3><p>A neighborhood grocery store with fresh produce, pantry staples, drinks, household basics, and original in-game product brands.</p><button type="button" data-location="FreshWay Market">Visit FreshWay Market</button></article>
+<article class="location"><h3>Copper Kettle Café</h3><p>A fictional neighborhood café where players can collect prepared meals for local delivery orders.</p><button type="button" data-location="Copper Kettle Café">Visit Copper Kettle Café</button></article>
 <article class="location"><h3>Animal Welcome Center</h3><p>A calm animal care building with a reception desk, a fenced garden, and space for future pet adoption activities.</p><button type="button" data-location="Animal Welcome Center">Visit Animal Welcome Center</button></article>
 </div>
 <p id="location-status" class="status" role="status" aria-live="polite">You are at your home. Choose a place to visit.</p>
@@ -345,6 +346,22 @@
 <button id="move-home-furniture" type="button" disabled>Move furnishing to this room</button>
 <p id="home-layout-status" class="status" role="status" aria-live="polite">Furniture placement instructions will appear here.</p>
 </div>
+<section class="panel" id="service-apps" aria-labelledby="service-apps-heading">
+<h2 id="service-apps-heading">Driver and delivery apps</h2>
+<p>Try original in-game services for passenger rides, restaurant orders, grocery delivery, and parcel courier work. These are local practice jobs in this preview, not real-world rides or deliveries and not yet connected to other players.</p>
+<div class="field"><label for="service-app-choice">Choose an app on your phone</label>
+<select id="service-app-choice">
+<option value="gotogether">GoTogether — passenger rides</option>
+<option value="dashbasket">DashBasket — restaurant delivery</option>
+<option value="cartharbor">CartHarbor — grocery delivery</option>
+<option value="parcelpath">ParcelPath — parcel courier</option>
+</select></div>
+<p id="service-app-description" class="status">Choose a service app to see its available practice request.</p>
+<button id="service-app-accept" type="button">Accept GoTogether request</button>
+<button id="service-app-pickup" type="button" hidden>Pick up passenger or order</button>
+<button id="service-app-complete" type="button" hidden>Complete trip or delivery</button>
+<p id="service-app-status" class="status" role="status" aria-live="polite">No active service request. Choose an app and accept a practice request.</p>
+</section>
 <div class="panel" aria-labelledby="work-heading">
 <h2 id="work-heading">Work board</h2>
 <p>This first practice job is a local delivery. It works offline on this device; it is not connected to real stores or other players.</p>
