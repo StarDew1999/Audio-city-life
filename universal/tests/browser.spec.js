@@ -3,7 +3,7 @@ import axe from "axe-core";
 
 test("a player can create, save, explore, and complete the starter delivery", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Welcome to Globe & Homestead" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Welcome to Global Homestead" })).toBeVisible();
 
   await page.getByRole("button", { name: "Begin character setup" }).click();
   await page.getByLabel("Character name").fill("Test Player");
@@ -468,7 +468,7 @@ test("players can adopt a companion and care for the pet with progress saved on 
 });
 
 
-test("migrates an existing Audio City Life save into Globe & Homestead storage", async ({ page }) => {
+test("migrates an existing Audio City Life save into Global Homestead storage", async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem("audio-city-life-browser-test-v1", JSON.stringify({
       profile: {
