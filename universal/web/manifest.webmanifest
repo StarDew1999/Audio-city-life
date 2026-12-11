@@ -1,6 +1,6 @@
 {
-  "name": "Globe & Homestead",
-  "short_name": "Globe & Homestead",
+  "name": "Global Homestead",
+  "short_name": "Global Homestead",
   "description": "A free, accessible life simulator. Create a character, build a home, work, explore, travel, and make your world your own.",
   "start_url": "./",
   "scope": "./",
