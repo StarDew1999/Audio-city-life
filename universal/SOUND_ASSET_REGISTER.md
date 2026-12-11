@@ -1,4 +1,4 @@
-# Audio City Life — Sound Asset Register
+# Globe & Homestead — Sound Asset Register
 
 ## Included in the browser prototype
 - **Footstep on concrete** — Kenney asset distributed through 3D Valley's CC0 sound-effects library.
@@ -43,3 +43,10 @@ This is a first audio integration step, not a complete soundscape. Animal calls,
 - License listed on the original Freesound page: Creative Commons 0 (CC0), permitting commercial reuse without asking permission.
 - Status: provenance and license checked from the original source listing; **not yet downloaded, auditioned, converted, or integrated**. Do not mark as an in-game asset until those steps and browser/device playback tests are complete.
 - Source evidence: https://freesound.org/people/JohnsonBrandEditing/sounds/244310/
+
+
+## Legacy sound library available for migration
+
+The repository root contains an existing recorded-sound library and a mature legacy Web Audio implementation. The legacy root README describes its recordings as CC0 or Pixabay, and the legacy engine identifies Moodist-sourced recordings plus Kenney CC0 menu sounds. These assets are a migration source, **not blanket approval**: before a file is used by Globe & Homestead, verify its individual source page, creator, exact license, attribution terms, and commercial redistribution rights, then add that evidence to this register. Do not assume that every filename in `sounds/` is approved merely because it exists in the repository.
+
+The legacy engine is a reference implementation to audit and adapt. The new browser prototype must use a single shared engine rather than creating separate AudioContexts for each preview. See `AUDIO_ENGINE_MIGRATION.md` for architecture and release acceptance criteria.
