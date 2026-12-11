@@ -1,9 +1,9 @@
-# Mobile Store Preparation — Globe & Homestead
+# Mobile Store Preparation — Global Homestead
 
 ## Official product branding
-- Official title: **Globe & Homestead**.
-- Web/domain spelling: **Globe and Homestead**; intended domain: `globeandhomestead.com` (domain registration/ownership has not been verified).
-- Store listing display name: **Globe & Homestead**.
+- Official title: **Global Homestead**.
+- Web/domain spelling: **Global Homestead**; intended domain: `globalhomestead.com` (domain registration/ownership has not been verified).
+- Store listing display name: **Global Homestead**.
 - Working subtitle/tagline: **Your life. Your world.**
 - Store listing copy below is a draft only. Do not publish until the app is genuinely release-ready and the owner approves submission.
 - Preliminary Apple App Store and Google Play searches did not surface an exact listing under this full title. This is not a guarantee of listing-name acceptance, trademark availability, or domain availability.
